@@ -1,0 +1,19 @@
+experiment_name: "EXP-001_Baseline_FBHFM"
+seed: 42
+
+dataset:
+  raw_dir: "data/raw"
+  index_cache: "data/processed/cccid_index.json"
+  feature_cache_dir: "data/processed/feature_cache"
+  num_eval_stacks: 17
+
+fuzzy_baseline:
+  window_size: 7
+  eol_weight: 0.5
+  sf_weight: 0.5
+  mode: "both"
+
+output:
+  figures_dir: "results/figures/baseline_fbhfm"
+  tables_dir: "results/tables"
+  metrics_csv: "results/tables/baseline_fbhfm_metrics.csv"
