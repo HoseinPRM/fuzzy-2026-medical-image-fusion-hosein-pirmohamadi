@@ -29,13 +29,6 @@ Multi-focus image fusion combines multiple images of the same scene taken with d
 | Experiments | In Progress |
 | Final Paper | Not Started |
 
----|---|
-| Literature Review | Completed |
-| Dataset Preparation | Completed |
-| Baseline | Completed |
-| Proposed Method | Not Started |
-| Experiments | Not Started |
-| Final Paper | Not Started |
 
 ## Repository Navigation
 
@@ -99,16 +92,6 @@ fuzzy-2026-medical-image-fusion-hosein-pirmohamadi/
 ├── scripts/          # Reproducible runners (baseline, benchmark, proposed_v1, visualize)
 └── src/              # Core modules (dataset, metrics, fuzzy_baseline, non_fuzzy, proposed_v1)
 ```
-
---- | :--- |
-| **`configs/baseline.yaml`** | Hyperparameters for fuzzy membership functions, window sizes, and evaluation settings. |
-| **`src/dataset.py`** | Indexed Z-stack loader for CCCID (`11 × 384 × 384`) and complementary focal plane selector. |
-| **`src/fuzzy_baseline.py`** | Baseline Fuzzy-Based Hybrid Focus Value Estimation (`FBHFM`) using local `EOL` and `SF`. |
-| **`src/non_fuzzy_baselines.py`** | Classical and edge-preserving non-fuzzy benchmarks (`Averaging`, `Haar DWT`, `Guided Filter`). |
-| **`src/proposed_fuzzy_guided.py`** | Experimental `V1` combining sparsity-aware fuzzy rules with guided filter weight refinement. |
-| **`src/metrics.py` & `visualization.py`** | No-reference fusion quality metrics (`EN`, `SF`, `AG`, `SD`, `Q_ABF`) and 300-DPI diagnostic plots. |
-| **`scripts/`** | Reproducible experiment runners (`run_baseline.py`, `visualize_baseline.py`, `run_benchmark.py`, `run_proposed_v1.py`). |
-| **`results/`** | Exported CSV metric tables and high-resolution visual comparison figures across all phases. |
 
 ---
 
