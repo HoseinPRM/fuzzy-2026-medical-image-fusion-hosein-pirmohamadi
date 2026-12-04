@@ -22,8 +22,8 @@ Multi-focus image fusion combines multiple images of the same scene taken with d
 
 | Component | Status |
 |---|---|
-| Literature Review | Complete |
-| Dataset Preparation | Complete |
+| Literature Review | In Progress |
+| Dataset Preparation | In Progress |
 | Baseline | In Progress |
 | Proposed Method | Not Started |
 | Experiments | Not Started |
