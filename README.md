@@ -18,45 +18,76 @@ Multi-focus image fusion combines multiple images of the same scene taken with d
 - Develop the proposed enhanced fuzzy logic fusion method with edge-preserving refinement.
 - Evaluate and compare results using quantitative metrics (EN, SF, AG, SD, $Q^{AB/F}$) and visual inspection.
 
+## Project Status
+
+| Component | Status |
+|---|---|
+| Literature Review | Completed |
+| Dataset Preparation | Completed |
+| Baseline | Completed |
+| Proposed Method | Not Started |
+| Experiments | Not Started |
+| Final Paper | Not Started |
+
+## Repository Navigation
+
+- [Project Proposal](docs/proposal.md)
+- [Progress Reports](docs/progress/)
+- [References](REFERENCES.md)
+- [Results](results/)
+- [Contribution Report](CONTRIBUTIONS.md)
+- [Final Paper](paper/paper.pdf)
+
+## Installation
+
+1. Clone the repository: `git clone [https://github.com/HoseinPRM/fuzzy-2026-medical-image-fusion-hosein-pirmohamadi.git](https://github.com/HoseinPRM/fuzzy-2026-medical-image-fusion-hosein-pirmohamadi.git)`
+2. Create virtual environment: `python -m venv .venv` and activate `.venv\Scripts\activate`
+3. Install dependencies: `pip install -r requirements.txt`
+
+## How to Run
+
+1. Run fusion: `python scripts/run_fusion.py --config configs/baseline.yaml`
+2. Run evaluation: `python scripts/evaluate.py --config configs/baseline.yaml`
+
+## Expected Output
+
+- Fused cellular images saved in `results/figures/`
+- Quantitative evaluation metrics exported to `results/tables/`
+- Execution logs saved in `results/logs/`
+
 ---
 
-A modular, reproducible research pipeline for **All-in-Focus (AiF)** reconstruction of multi-focus microscopic Z-stacks using Fuzzy Inference Systems (FIS) and edge-preserving weight refinement.
+## Problem Overview & Focal Profile
 
----
-
-## 1. Problem Overview & Dataset
 In bright-field optical microscopy, limited depth-of-field prevents capturing both the **cell nucleus** and **outer membrane/cytoplasm** sharply in a single focal plane. Using the **Cervical Cell Classification Image Dataset (CCCID)**—comprising 1,159 multi-focus Z-stacks across 17 pathology classes (11 focal planes per stack, `Z = 0..10`)—this repository benchmarks classical non-fuzzy methods, fuzzy baseline fusion (`FBHFM`), and an iterative **Proposed Fuzzy-Guided (`V1`)** enhancement.
 
 ![Z-Stack Focus Profile](results/figures/visualization_suite/01_zstack_focus_profile.png)
 
 ---
 
-## 2. Repository Architecture
+## Pipeline & Repository Architecture
 
-```text
-fuzzy-2026-medical-image-fusion-hosein-pirmohamadi/
-├── configs/
-│   └── baseline.yaml               # Hyperparameters for FBHFM & evaluation
-├── data/
-│   ├── raw/                        # CCCID Z-stack folders (ignored in Git)
-│   └── processed/                  # Cached dataset index & local feature maps
-├── docs/                           # Literature review & dataset documentation
-├── results/
-│   ├── figures/
-│   │   ├── baseline_fbhfm/         # Qualitative outputs for FBHFM baseline
-│   │   ├── visualization_suite/    # Z-stack profiles, fuzzy weight maps & ROIs
-│   │   ├── phase3_benchmark/       # Non-fuzzy vs. fuzzy comparative plots
-│   │   └── phase4_proposed_v1/     # Experimental V1 visual & metric comparisons
-│   └── tables/                     # CSV metric logs across all 17 pathology classes
-├── scripts/
-│   ├── run_baseline.py             # Phase 2: FBHFM fuzzy baseline evaluation
-│   ├── visualize_baseline.py       # Scientific visualization suite generator
-│   ├── run_benchmark.py            # Phase 3: Non-fuzzy vs. fuzzy benchmarking
-│   └── run_proposed_v1.py          # Phase 4: Experimental Proposed V1 evaluation
-└── src/
-    ├── dataset.py                  # CCCID Z-stack loader & complementary plane selector
-    ├── metrics.py                  # No-reference fusion metrics (EN, SF, AG, SD, Q_ABF)
-    ├── fuzzy_baseline.py           # Mamdani/Sugeno-style FBHFM implementation
-    ├── non_fuzzy_baselines.py      # Pixel Averaging, Haar DWT, and Guided Filter (GFF)
-    ├── proposed_fuzzy_guided.py    # Experimental V1 (Sparsity-aware FIS + Guided Filter)
-    └── visualization.py            # High-DPI plotting & 3x zoomed ROI comparison tools
+```mermaid
+flowchart LR
+    A[("CCCID Z-Stacks<br/>(17 Classes × 11 Planes)")] --> B["src/dataset.py<br/>Stack Loader & Plane Selector"]
+    B --> C1["src/fuzzy_baseline.py<br/>FBHFM Baseline"]
+    B --> C2["src/non_fuzzy_baselines.py<br/>Avg / DWT / Guided Filter"]
+    B --> C3["src/proposed_fuzzy_guided.py<br/>Proposed Fuzzy-Guided V1"]
+    C1 & C2 & C3 --> D["src/metrics.py<br/>EN, SF, AG, SD, Q_ABF"]
+    D --> E["src/visualization.py<br/>Focus Curves & 3x ROI Plots"]
+```
+
+| Directory / Module | Role in Pipeline |
+| :--- | :--- |
+| **`configs/baseline.yaml`** | Hyperparameters for fuzzy membership functions, window sizes, and evaluation settings. |
+| **`src/dataset.py`** | Indexed Z-stack loader for CCCID (`11 × 384 × 384`) and complementary focal plane selector. |
+| **`src/fuzzy_baseline.py`** | Baseline Fuzzy-Based Hybrid Focus Value Estimation (`FBHFM`) using local `EOL` and `SF`. |
+| **`src/non_fuzzy_baselines.py`** | Classical and edge-preserving non-fuzzy benchmarks (`Averaging`, `Haar DWT`, `Guided Filter`). |
+| **`src/proposed_fuzzy_guided.py`** | Experimental `V1` combining sparsity-aware fuzzy rules with guided filter weight refinement. |
+| **`src/metrics.py` & `visualization.py`** | No-reference fusion quality metrics (`EN`, `SF`, `AG`, `SD`, `Q_ABF`) and 300-DPI diagnostic plots. |
+| **`scripts/`** | Reproducible experiment runners (`run_baseline.py`, `visualize_baseline.py`, `run_benchmark.py`, `run_proposed_v1.py`). |
+| **`results/`** | Exported CSV metric tables and high-resolution visual comparison figures across all phases. |
+
+---
+
+
