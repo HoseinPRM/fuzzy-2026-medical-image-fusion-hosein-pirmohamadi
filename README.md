@@ -21,7 +21,15 @@ Multi-focus image fusion combines multiple images of the same scene taken with d
 ## Project Status
 
 | Component | Status |
-|---|---|
+| :--- | :--- |
+| Literature Review | In Progress |
+| Dataset Preparation | In Progress |
+| Baseline | In Progress |
+| Proposed Method | In Progress (V1) |
+| Experiments | In Progress |
+| Final Paper | Not Started |
+
+---|---|
 | Literature Review | Completed |
 | Dataset Preparation | Completed |
 | Baseline | Completed |
@@ -65,20 +73,34 @@ In bright-field optical microscopy, limited depth-of-field prevents capturing bo
 
 ---
 
-## Pipeline & Repository Architecture
+## Scientific Pipeline & Repository Structure
 
+### End-to-End Processing Pipeline
 ```mermaid
 flowchart LR
-    A[("CCCID Z-Stacks<br/>(17 Classes × 11 Planes)")] --> B["src/dataset.py<br/>Stack Loader & Plane Selector"]
-    B --> C1["src/fuzzy_baseline.py<br/>FBHFM Baseline"]
-    B --> C2["src/non_fuzzy_baselines.py<br/>Avg / DWT / Guided Filter"]
-    B --> C3["src/proposed_fuzzy_guided.py<br/>Proposed Fuzzy-Guided V1"]
-    C1 & C2 & C3 --> D["src/metrics.py<br/>EN, SF, AG, SD, Q_ABF"]
-    D --> E["src/visualization.py<br/>Focus Curves & 3x ROI Plots"]
+    A[("CCCID Z-Stacks<br/>(11 Focal Planes)")] --> B["Focal Plane<br/>Selection"]
+    B --> C1["Fuzzy Baseline<br/>(FBHFM)"]
+    B --> C2["Non-Fuzzy<br/>(Avg / DWT / GFF)"]
+    B --> C3["Proposed V1<br/>(Sparsity + Guided)"]
+    C1 & C2 & C3 --> D["No-Reference Metrics<br/>(EN, SF, AG, SD, Q_ABF)"]
+    D --> E(["All-in-Focus Image<br/>& ROI Analysis"])
+    style A fill:#f3e8ff,stroke:#7e22ce,stroke-width:1.5px
+    style C3 fill:#dbeafe,stroke:#1d4ed8,stroke-width:2px
+    style E fill:#dcfce7,stroke:#15803d,stroke-width:1.5px
 ```
 
-| Directory / Module | Role in Pipeline |
-| :--- | :--- |
+### Repository Structure
+```text
+fuzzy-2026-medical-image-fusion-hosein-pirmohamadi/
+├── configs/          # Hyperparameters & experiment settings (baseline.yaml)
+├── data/             # CCCID dataset & cached local focus features
+├── docs/             # Literature review & dataset documentation
+├── results/          # Exported CSV tables & 300-DPI comparison figures
+├── scripts/          # Reproducible runners (baseline, benchmark, proposed_v1, visualize)
+└── src/              # Core modules (dataset, metrics, fuzzy_baseline, non_fuzzy, proposed_v1)
+```
+
+--- | :--- |
 | **`configs/baseline.yaml`** | Hyperparameters for fuzzy membership functions, window sizes, and evaluation settings. |
 | **`src/dataset.py`** | Indexed Z-stack loader for CCCID (`11 × 384 × 384`) and complementary focal plane selector. |
 | **`src/fuzzy_baseline.py`** | Baseline Fuzzy-Based Hybrid Focus Value Estimation (`FBHFM`) using local `EOL` and `SF`. |
