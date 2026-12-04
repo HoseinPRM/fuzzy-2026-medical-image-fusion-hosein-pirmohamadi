@@ -1,4 +1,24 @@
-# Fuzzy Logic-Based Multi-Focus Image Fusion for Microscopic Cellular Stacks (CCCID)
+# Fuzzy Logic-Based Multi-Focus Image Fusion for Medical Imaging Applications
+
+## Student Information
+
+| Name | Student ID | GitHub Username |
+|---|---|---|
+| Hosein Pirmohamadi | 404123100 | [@HoseinPRM](https://github.com/HoseinPRM) |
+
+## Project Summary
+
+Multi-focus image fusion combines multiple images of the same scene taken with different focal settings into a single, fully focused image. In medical microscopy (such as liquid-based cytology), depth-of-field limitations cause parts of a cell specimen to appear blurred across individual focal planes. This project proposes a fuzzy logic-based multi-focus image fusion framework implemented in Python and evaluated on the real microscopic Z-stack dataset **CCCID**.
+
+## Project Objectives
+
+- Complete literature review on fuzzy logic-based multi-focus medical image fusion (FBHFM, IFS, MFusionJ).
+- Prepare and structure the CCCID multi-focus cytology Z-stack dataset.
+- Implement the baseline fuzzy image fusion method (FBHFM) and classical baselines in Python.
+- Develop the proposed enhanced fuzzy logic fusion method with edge-preserving refinement.
+- Evaluate and compare results using quantitative metrics (EN, SF, AG, SD, $Q^{AB/F}$) and visual inspection.
+
+---
 
 A modular, reproducible research pipeline for **All-in-Focus (AiF)** reconstruction of multi-focus microscopic Z-stacks using Fuzzy Inference Systems (FIS) and edge-preserving weight refinement.
 
