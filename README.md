@@ -45,7 +45,7 @@ Evaluated on **1,159 real cervical cytology Z-stacks (CCCID)** across 17 patholo
 | Literature Review | ✅ Complete |
 | Dataset Preparation (`CCCID` & `Lytro`) | ✅ Complete |
 | Baselines (`FBHFM`, `PCA`, `DWT`, `LP`, `MSMG-CV`, `GFF`) | ✅ Complete |
-| Proposed Method (`NA-IT2-FIS` / `V5-Final`) | ✅ Complete |
+| Proposed Method (`NA-IT2-FIS`) | ✅ Complete |
 | Experiments (Full-Ref, Ablation, Downstream ML/DL, Zero-Shot) | ✅ Complete |
 | Final Technical Report & IEEE Paper | ✅ Complete |
 
@@ -107,6 +107,18 @@ flowchart LR
 | `ResNet18` (`384×384`) | `Poisson–Gauss` | 0.6296 | **0.8714** | 0.8638 | 0.6651 | 0.8389 |
 
 > **Why `NA-IT2-FIS` is Pareto-optimal:** In `ResNet18`, `Averaging` blurs clean training images so the network ignores fine edges (destroying clinical sharpness `Q_ABF`). `NA-IT2-FIS` keeps sharp cellular edges for pathologists while retaining 96–98% of `Averaging`'s cross-domain robustness (`+0.1738` Macro-F1 over `GFF` under Poisson–Gaussian noise).
+
+
+### 3. Visual Highlights from the Paper
+
+#### Qualitative Comparison on `CCCID` (`Clean`, `Gauss10`, `Poisson–Gauss`, `S&P 1%`)
+![CCCID Qualitative Comparison](results/paper_assets/figures/fig3_cccid_qualitative.png)
+
+#### Downstream Pareto Frontier & Cross-Domain Robustness (`ResNet18` & Classical ML)
+![Pareto Frontier and Domain Shift](results/paper_assets/figures/fig4_pareto_and_domain_shift.png)
+
+#### Zero-Shot Generalization on Natural `Lytro` Images & Multi-Source Gain
+![Lytro Zero-Shot and Scaling](results/paper_assets/figures/fig5_lytro_and_scaling.png)
 
 ---
 
