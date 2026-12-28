@@ -1,0 +1,466 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc}
+\usepackage{booktabs}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{figures/}}
+
+% Helper for clean 3-over-2 IEEE conference author rows
+\makeatletter
+\newcommand{\linebreakand}{%
+  \end{@IEEEauthorhalign}
+  \hfill\mbox{}\par
+  \mbox{}\hfill\begin{@IEEEauthorhalign}
+}
+\makeatother
+
+% Clean float layout: max 1 single-column top float per column (places Table II and Fig. 3 side-by-side on Page 4!)
+\renewcommand{\topfraction}{0.95}
+\renewcommand{\bottomfraction}{0.90}
+\renewcommand{\textfraction}{0.05}
+\renewcommand{\floatpagefraction}{0.88}
+\renewcommand{\dbltopfraction}{0.95}
+\renewcommand{\dblfloatpagefraction}{0.88}
+\setcounter{topnumber}{1}
+\setcounter{bottomnumber}{1}
+\setcounter{totalnumber}{2}
+\setcounter{dbltopnumber}{2}
+
+\setlength{\textfloatsep}{6pt plus 1.5pt minus 1.5pt}
+\setlength{\dbltextfloatsep}{6.5pt plus 1.5pt minus 1.5pt}
+\setlength{\floatsep}{5pt plus 1pt minus 1pt}
+\setlength{\dblfloatsep}{5.5pt plus 1pt minus 1pt}
+\setlength{\abovecaptionskip}{2.5pt}
+\setlength{\belowcaptionskip}{1.5pt}
+\setlength{\abovedisplayskip}{3.5pt plus 1pt minus 1pt}
+\setlength{\belowdisplayskip}{3.5pt plus 1pt minus 1pt}
+\setlength{\abovedisplayshortskip}{2pt plus 1pt minus 1pt}
+\setlength{\belowdisplayshortskip}{2pt plus 1pt minus 1pt}
+
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+\begin{document}
+
+\title{Noise-Adaptive Interval Type-2 Fuzzy Fusion for Robust Multi-Focus Imaging}
+
+\author{
+\IEEEauthorblockN{Hosein Pirmohammadi}
+\IEEEauthorblockA{Department of Electrical Engineering\\
+Amirkabir University of Technology\\
+Tehran, Iran\\
+hosein.pirmohamadi@aut.ac.ir}
+\and
+\IEEEauthorblockN{Mohammad A. Khosravi}
+\IEEEauthorblockA{Department of Electrical Engineering\\
+Amirkabir University of Technology\\
+Tehran, Iran\\
+m.a.khosravi@aut.ac.ir}
+\and
+\IEEEauthorblockN{Heidar Ali Talebi}
+\IEEEauthorblockA{Department of Electrical Engineering\\
+Amirkabir University of Technology\\
+Tehran, Iran\\
+alit@aut.ac.ir}
+\linebreakand
+\IEEEauthorblockN{Amir Abolfazl Suratgar}
+\IEEEauthorblockA{Department of Electrical Engineering\\
+Amirkabir University of Technology\\
+Tehran, Iran\\
+a-suratgar@aut.ac.ir}
+\and
+\IEEEauthorblockN{Zahra Sadat Shariatmadar}
+\IEEEauthorblockA{Department of Electrical Engineering\\
+Amirkabir University of Technology\\
+Tehran, Iran\\
+zshariatmadar@aut.ac.ir}
+}
+
+\maketitle
+
+\begin{abstract}
+Multi-focus image fusion merges partially focused acquisitions into one all-in-focus (AiF) image across consumer photography, industrial inspection, and digital microscopy. Classical sharpness maximizers excel on clean inputs by selecting peak high-frequency energy, whereas global linear aggregators suppress noise by blurring fine textures---a sharpness--robustness trade-off that worsens under sensor noise and domain shifts. We propose a training-free Noise-Adaptive Interval Type-2 Fuzzy Inference System (\textbf{NA-IT2-FIS}) that continuously bridges these regimes without manual retuning. Median-absolute-deviation noise estimation drives an impulse guard, SNR-gated chroma cues, a noise-proportional footprint of uncertainty (FOU) collapsing to crisp Type-1 logic on clean stacks, exact Karnik--Mendel (KM) reduction emitting an epistemic map $u_{\mathrm{epi}}$, and a 4-rule supervisor with noise-scaled guided filtering. On cervical cytology microscopy (CCCID; 1{,}159 Z-stacks, 611 slides, 17 classes), NA-IT2-FIS matches guided filtering fusion (GFF) on clean stacks (56.50\,dB/0.9994 PSNR/SSIM) while beating GFF by +2.87\,dB (Gaussian $\sigma=10$), +3.16\,dB (Poisson--Gaussian), +28.53\,dB (1\% salt-and-pepper), and +5.63\,dB on 1-px drift with DFT alignment. In slide-grouped classification, removing noise-fragile LBP descriptors yields 8/8 Holm-significant ensemble wins ($p_{\mathrm{holm}}\le 9.23\times 10^{-4}$), and in fine-tuned ResNet18 NA-IT2-FIS cuts Poisson--Gaussian Macro-F1 shift loss by 3.66$\times$ over GFF (+0.1738). Zero-shot evaluation on natural Lytro stacks ($N=2,3$) confirms cross-domain generalization without retuning, including 20/20 wins over GFF in mutual information and impulse-noise edge transfer.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Multi-focus image fusion, interval type-2 fuzzy logic, Karnik--Mendel type reduction, epistemic uncertainty, domain shift, cytology microscopy.
+\end{IEEEkeywords}
+
+\section{Introduction}
+High-NA imaging suffers from shallow depth of field, preventing objects across axial planes from appearing sharp simultaneously. Multi-focus fusion synthesizes an all-in-focus (AiF) image from a stack $\{I_i\}_{i=1}^N$ across photography, inspection, and microscopy. Methods evolved from multi-scale transforms---Laplacian pyramids (LP) and Haar wavelets (DWT)---to edge-preserving schemes like multi-scale morphological gradients (MSMG-CV)~\cite{zhang2017msmg}, guided filtering fusion (GFF)~\cite{li2013gff}, and sparse representations~\cite{nejati2015multi}. Recent deep models achieve strong benchmark accuracy yet require labeled data and risk artifacts or domain-shift failure under unseen noise.
+
+\begin{figure*}[t]
+\centering
+\resizebox{0.86\textwidth}{!}{%
+\begin{tikzpicture}[
+    >=Stealth,
+    font=\small\bfseries,
+    blk/.style={
+        rectangle, rounded corners=4pt, draw=#1, fill=#1!14,
+        line width=1.05pt, align=center, text=black,
+        minimum height=1.22cm, inner xsep=7pt, inner ysep=5pt
+    },
+    arr/.style={->, line width=1.05pt, draw=black!85, rounded corners=2pt},
+    lbl/.style={font=\footnotesize\bfseries, text=black, inner sep=1.5pt},
+    lblbg/.style={font=\footnotesize\bfseries, text=black, fill=white, inner sep=1.5pt},
+    stagebox/.style={
+        rectangle, rounded corners=6pt, dashed, line width=0.85pt,
+        draw=#1!65, fill=#1!5, inner sep=9pt
+    }
+]
+% --- Color palette ---
+\definecolor{cGray}{HTML}{455A64}
+\definecolor{cBlue}{HTML}{1B6CA8}
+\definecolor{cRed}{HTML}{C81D25}
+\definecolor{cGold}{HTML}{B7950B}
+\definecolor{cOrg}{HTML}{BA4A00}
+\definecolor{cGrn}{HTML}{1E8449}
+
+% --- Blocks (aligned on exact 2-row grid: y = 2.05 and y = 0.00) ---
+\node[blk=cGray, minimum width=2.35cm] (in)    at (0.00, 1.025) {Multi-Focus\\Z-Stack};
+
+\node[blk=cBlue, minimum width=3.15cm] (guard) at (3.65, 2.05)  {Impulse Guard \&\\Noise Estimation};
+\node[blk=cBlue, minimum width=3.15cm] (cues)  at (3.65, 0.00)  {Multi-Scale Focus\\\& Chroma Cues};
+
+\node[blk=cRed,  minimum width=3.05cm] (it2)   at (8.10, 2.05)  {IT2-FIS Inference\\\& KM Reduction};
+\node[blk=cRed,  minimum width=2.85cm] (sup)   at (11.75, 2.05) {4-Rule Fuzzy\\Supervisor};
+\node[blk=cGold, minimum width=4.35cm] (gf)    at (9.95, 0.00)  {Noise-Scaled Guided\\Weight Filtering};
+
+\node[blk=cOrg,  minimum width=2.95cm] (epi)   at (15.55, 2.05) {Epistemic Map};
+\node[blk=cGrn,  minimum width=2.95cm] (aif)   at (15.55, 0.00) {Impulse-Masked\\AiF Output};
+
+% --- Dashed stage frames behind blocks ---
+\begin{scope}[on background layer]
+    \node[stagebox=cBlue, fit=(guard)(cues)] (st1) {};
+    \node[stagebox=cRed,  fit=(it2)(sup)(gf)] (st2) {};
+\end{scope}
+\node[font=\footnotesize\bfseries, below=3pt of st1] {Stage 1: Sensing \& Pre-Screening};
+\node[font=\footnotesize\bfseries, below=3pt of st2] {Stage 2: Noise-Adaptive IT2-FIS Core};
+
+% --- Exact anchor-snapped arrows ---
+\coordinate (in_split) at ($(in.east)!0.5!(guard.west |- in.east)$);
+\draw[arr] (in.east) -- (in_split) |- (guard.west);
+\draw[arr] (in_split) |- (cues.west);
+
+\draw[arr] (guard.south) -- node[lbl, right=3pt] {$\hat{\sigma}_Y$} (cues.north);
+\draw[arr] (guard.east)  -- node[lbl, above=2pt] {$\delta$} (it2.west);
+
+\coordinate (cue_out) at ([yshift=7pt]cues.east);
+\coordinate (it2_in)  at ([yshift=-8pt]it2.west);
+\coordinate (cue_x)   at ($(cues.east)!0.52!(it2.west |- cues.east)$);
+\draw[arr] (cue_out) -- (cue_out -| cue_x) |- (it2_in);
+\node[lblbg] at (cue_x |- 0, 1.02) {Cues};
+
+\draw[arr] ([yshift=-5pt]cues.east) -- node[lbl, above=2pt, pos=0.72] {Guides} ([yshift=-5pt]gf.west);
+\draw[arr] (it2.east) -- (sup.west);
+\draw[arr] ([xshift=-6pt]sup.south) -- node[lbl, right=3pt] {Weights} ([xshift=-6pt]sup.south |- gf.north);
+\draw[arr] (gf.east) -- node[lbl, above=2pt] {$W_i$} (aif.west);
+
+\coordinate (epi_top)   at ($(it2.north)+(0,0.58)$);
+\draw[->, line width=1.1pt, draw=cOrg, rounded corners=2pt]
+    (it2.north) -- (epi_top) -| node[lbl, pos=0.25, above=2pt] {$u_{\mathrm{epi}}$} (epi.north);
+
+\coordinate (imp_top)   at ($(guard.north)+(0,1.08)$);
+\coordinate (imp_right) at ($(aif.east)+(0.65,0)$);
+\draw[->, line width=1.1pt, draw=cBlue, rounded corners=2pt]
+    (guard.north) -- (imp_top) -| node[lbl, pos=0.27, above=2pt] {Impulse Mask} (imp_right) -- (aif.east);
+\end{tikzpicture}%
+}
+\caption{Two-stage NA-IT2-FIS architecture. Stage~1 performs impulse screening, local/global noise estimation ($\hat{\sigma}_Y(x,y), \hat{\sigma}_Y$), and multi-scale focus/chroma cue extraction. Stage~2 executes noise-adaptive IT2 inference with exact KM reduction, emitting a parallel epistemic map $u_{\mathrm{epi}}$ and supervisor weights refined via noise-scaled guided filtering before impulse-masked AiF blending.}
+\label{fig:arch}
+\end{figure*}
+
+In cervical cytology microscopy, 3-D cell clusters exceed high-NA depth of field~\cite{onishi2026cccid}, requiring Z-stack fusion that preserves chromatin detail and clean backgrounds; since preprocessing directly governs recognition reliability~\cite{shariatmadar2021preprocessing,amanlou2022reflection}, fusion affects both visual review and screening.
+
+Existing training-free fusion methods face a sharp \emph{sharpness--robustness trade-off}. Sharpness maximizers (LP, DWT, MSMG-CV~\cite{zhang2017msmg}, and GFF~\cite{li2013gff}) excel on clean stacks by selecting peak high-frequency energy. Under realistic Gaussian readout noise, signal-dependent Poisson--Gaussian shot/read noise, or salt-and-pepper impulses, however, noise peaks masquerade as focus edges and hijack selection. Conversely, global linear aggregators such as averaging and PCA attenuate zero-mean noise variance by roughly $1/N$, yet blur nuclear textures even on clean inputs, degrading pathological legibility.
+
+Interval type-2 (IT2) fuzzy logic models measurement uncertainty rigorously~\cite{mendel2002type2,tavoosi2017type2} via a footprint of uncertainty (FOU) bounded by lower and upper membership functions (LMF/UMF). Exact Karnik--Mendel (KM) type reduction~\cite{karnik2001centroid} outputs an interval $[s_l, s_r]$ rather than a point score, exposing epistemic disagreement across focal planes. We embed this interval in a training-free fusion pipeline (classifiers serve strictly as evaluators) with four contributions:
+\begin{enumerate}
+\item We formulate \textbf{NA-IT2-FIS}, uniting an impulse guard, luminance-adaptive noise estimation, SNR-gated chroma cues, a noise-proportional FOU, exact vectorized KM reduction, a 4-rule fuzzy supervisor, and noise-scaled guided filtering.
+\item We generate an interpretable \emph{epistemic uncertainty map} $u_{\mathrm{epi}} = \overline{s_r - s_l}$ alongside the AiF output, separating confident nuclei from noise-dominated background without training labels.
+\item On full CCCID~\cite{onishi2026cccid} ($N=1{,}159$, 611 independent slides), we combine full-reference ablation with leak-free classical ensemble screening (exposing LBP~\cite{ojala2002lbp,shariatmadar2013lbp} noise fragility) and 75 fine-tuned ResNet18~\cite{he2016resnet} models at $384\times 384$, establishing a clear quality--robustness Pareto frontier.
+\item We validate zero-shot transfer on natural Lytro stacks~\cite{nejati2015multi} ($N=2,3$) without parameter retuning, confirming autonomous adaptation and growing gains consistent with stack-depth attenuation across $N=2,3,11$.
+\end{enumerate}
+
+\section{Proposed NA-IT2-FIS Architecture}
+Fig.~\ref{fig:arch} outlines the two-stage NA-IT2-FIS pipeline for an $N$-plane RGB stack $\{I_i\}_{i=1}^N$ with luminance planes $Y_i \in \{0,\dots,255\}^{H\times W}$.
+
+\subsection{Stage 1: Impulse Guard, Noise Estimation, and Cues}
+Let $\tilde{Y}_i$ denote the $3\times 3$ median-filtered luminance of plane $i$. To prevent defective-pixel impulses from hijacking focus metrics, a binary impulse mask defined in~\eqref{eq:imp} flags extreme local outliers:
+\begin{equation}
+\begin{aligned}
+M_{\mathrm{imp},i} &= \big[(Y_i \le 2)\wedge(\tilde{Y}_i - Y_i > 25)\big] \\
+&\quad \vee \big[(Y_i \ge 253)\wedge(Y_i - \tilde{Y}_i > 25)\big].
+\end{aligned}
+\label{eq:imp}
+\end{equation}
+Masked sites are replaced by $\tilde{Y}_i$ to form clean proxy planes $\hat{Y}_i$ used solely for noise and cue estimation; unmasked RGB pixels remain intact in the final blend.
+
+Applying a robust median-absolute-deviation (MAD) noise estimator across 8 luminance-adaptive bins over $\{\hat{Y}_i\}_{i=1}^N$ yields a local noise map $\hat{\sigma}_Y(x,y)$ and global scalar $\hat{\sigma}_Y$, capturing both spatially uniform Gaussian and intensity-dependent shot noise. Adaptive pre-smoothing scales smoothly as
+\begin{equation}
+\sigma_{\mathrm{pre}}(\hat{\sigma}_Y) = 0.8\,\mathrm{clip}\!\left((\hat{\sigma}_Y - 0.5)/2.5,\, 0,\, 1\right),
+\end{equation}
+leaving clean stacks ($\hat{\sigma}_Y \le 0.5$) untouched while attenuating pixel-level noise before differentiation. Multi-scale Modified Laplacian (ML) and Spatial Frequency (SF) maps are extracted at scales $k \in \{3, 7, 11\}$. To exploit staining contrast on clean smears without amplifying color noise, opponent chroma cues $(C_1, C_2)$ (median-repaired at $M_{\mathrm{imp}}$ sites) are gated by
+\begin{equation}
+w_c(\hat{\sigma}_Y) = 0.5\,\mathrm{clip}\!\left((2.0 - \hat{\sigma}_Y)/1.5,\, 0,\, 1\right),
+\end{equation}
+giving $\mathrm{ML}_{\mathrm{raw}} = \mathrm{ML}_Y + w_c(\mathrm{ML}_{C_1}+\mathrm{ML}_{C_2})$ (and likewise for SF), then normalized per pixel across the stack:
+\begin{equation}
+\begin{aligned}
+e_{\mathrm{rel},i} &= \frac{\mathrm{ML}_{\mathrm{raw},i}}{\max_j \mathrm{ML}_{\mathrm{raw},j} + 10^{-8}}, \\
+s_{\mathrm{rel},i} &= \frac{\mathrm{SF}_{\mathrm{raw},i}}{\max_j \mathrm{SF}_{\mathrm{raw},j} + 10^{-8}}.
+\end{aligned}
+\end{equation}
+
+\begin{figure*}[t]
+\centering
+\begin{minipage}[b]{0.31\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{fig2a_it2_mfs}
+  {\footnotesize (a) IT2 MFs ($\delta=0.08$ vs.\ T1)}
+\end{minipage}\hspace{0.02\textwidth}
+\begin{minipage}[b]{0.33\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{fig2b_supervisor_surface}
+  {\footnotesize (b) Supervisor $w_{\mathrm{wta}}$ ($\hat{\sigma}_Y=10$)}
+\end{minipage}\hspace{0.02\textwidth}
+\begin{minipage}[b]{0.27\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{fig2c_diagnostic_maps}
+  {\footnotesize (c) CCCID maps ($\hat{\sigma}_Y=9.4$)}
+\end{minipage}
+\caption{Core mechanisms of NA-IT2-FIS. (a)~Adaptive LMF/UMF intervals ($\delta=0.08$) and collapsed clean Type-1 curves ($\delta=0$). (b)~Supervisor surface for $w_{\mathrm{wta}}$ over local SNR and KM margin $m$. (c)~CCCID Poisson--Gaussian diagnostics (fused output, $u_{\mathrm{epi}}$, $w_{\mathrm{wta}}$, $w_{\mathrm{all}}$): $u_{\mathrm{epi}}$ and $w_{\mathrm{all}}$ activate on noisy background, while $w_{\mathrm{wta}}$ locks onto nuclei.}
+\label{fig:it2core}
+\end{figure*}
+
+\subsection{Stage 2: Noise-Adaptive IT2-FIS and Exact KM Reduction}
+Each normalized cue $x \in \{e_{\mathrm{rel},i}, s_{\mathrm{rel},i}\}$ is fuzzified into \emph{Low}, \emph{Medium}, and \emph{High} trapezoidal IT2 sets parameterized by $(a,b,c,d)$ and FOU half-width $\delta$:
+\begin{equation}
+\begin{aligned}
+\overline{\mu}(x) &= \mathrm{clip}\!\left(\min\!\left(\tfrac{x-a+\delta}{b-a},\,\tfrac{d+\delta-x}{d-c}\right),\,0,\,1\right), \\
+\underline{\mu}(x) &= \mathrm{clip}\!\left(\min\!\left(\tfrac{x-a-\delta}{b-a},\,\tfrac{d-\delta-x}{d-c}\right),\,0,\,1\right),
+\end{aligned}
+\end{equation}
+with left-pinned \emph{Low} $(-0.1,\allowbreak 0.0,\allowbreak 0.55,\allowbreak 0.75)$, interior \emph{Medium} $(0.60,\allowbreak 0.75,\allowbreak 0.85,\allowbreak 0.94)$, and right-pinned \emph{High} $(0.86,\allowbreak 0.95,\allowbreak 1.0,\allowbreak 1.1)$. The FOU expands proportionally with local noise:
+\begin{equation}
+\delta(x,y) = \begin{cases}
+\mathrm{clip}\big(0.008\,\hat{\sigma}_Y(x,y),\, 0,\, 0.14\big), & \hat{\sigma}_Y \ge 0.5,\\
+0, & \hat{\sigma}_Y < 0.5,
+\end{cases}
+\end{equation}
+collapsing exactly to crisp Type-1 logic on clean images (Fig.~\ref{fig:it2core}(a)). Nine Mamdani rules over $(e_{\mathrm{rel},i}, s_{\mathrm{rel},i})$ with $\min$ t-norm aggregate into six ordered consequent bins with firing intervals $[\underline{f}_{i,r}, \overline{f}_{i,r}]$ and centroids $y_r$ ($r=1,\dots,6$). Exact vectorized KM type reduction~\cite{karnik2001centroid} computes $[y_{l,i}, y_{r,i}]$ via cumulative-sum switch points:
+\begin{equation}
+y_{l,i} = \min_{k}\frac{\sum_{r\le k}\overline{f}_{i,r}y_r + \sum_{r>k}\underline{f}_{i,r}y_r}{\sum_{r\le k}\overline{f}_{i,r} + \sum_{r>k}\underline{f}_{i,r}},
+\end{equation}
+and symmetrically maximizes over $k$ (swapping $\underline{f}, \overline{f}$) for $y_{r,i}$. (For the Nie--Tan ablation~\cite{nie2008type}, $y_{\mathrm{nt},i} = \sum_r(\underline{f}_{i,r}+\overline{f}_{i,r})y_r / \sum_r(\underline{f}_{i,r}+\overline{f}_{i,r})$.) Gaussian smoothing ($11\times 11$, $\sigma_z=3.0$) yields regularized bounds $[s_{l,i}, s_{r,i}]$, midpoint $s_{\mathrm{mid},i}=\frac{1}{2}(s_{l,i}+s_{r,i})$, winner $i^\star = \arg\max_i s_{\mathrm{mid},i}$, KM margin
+\begin{equation}
+m = s_{l,i^\star} - \max_{j \neq i^\star} s_{r,j},
+\end{equation}
+and parallel epistemic map $u_{\mathrm{epi}} = \frac{1}{N}\sum_{i=1}^N (s_{r,i} - s_{l,i})$.
+
+\subsection{4-Rule Fuzzy Supervisor and Guided Blending}
+With calibrated 95th-percentile ML noise floor $Q_{95}(x,y) = q_{\mathrm{unit}}\,\hat{\sigma}_Y(x,y)/0.6686$ ($0.6686 \approx \sqrt{0.299^2+0.587^2+0.114^2}$: Rec.601 luma std of unit RGB noise; $q_{\mathrm{unit}}$: its precomputed 95th-percentile ML response) and $\mathrm{SNR}_{\mathrm{loc}} = \max_i \mathrm{ML}_{\mathrm{raw},i}/(Q_{95}+10^{-6})$, we define ($\mu_{\mathrm{low}}=0$ if $\hat{\sigma}_Y<0.5$):
+\begin{equation}
+\begin{aligned}
+\mu_{\mathrm{low}} &= \mathrm{clip}\!\left(\tfrac{1.8 - \mathrm{SNR}_{\mathrm{loc}}}{0.8}, 0, 1\right), \;\; \mu_{\mathrm{high}} = 1-\mu_{\mathrm{low}},\\
+\mu_{\mathrm{conf}} &= \mathrm{clip}\!\left(\tfrac{m - m_{\mathrm{lo}}}{\max(m_{\mathrm{hi}}-m_{\mathrm{lo}}, 10^{-6})}, 0, 1\right), \;\; \mu_{\mathrm{amb}} = 1-\mu_{\mathrm{conf}},
+\end{aligned}
+\end{equation}
+with $s_{\mathrm{sc}}=\mathrm{clip}((\hat{\sigma}_Y-0.5)/1.5,0,1)$, $m_{\mathrm{lo}}=-0.05-0.10s_{\mathrm{sc}}$, and $m_{\mathrm{hi}}=0.35s_{\mathrm{sc}}$. The 4-rule supervisor yields a convex partition ($w_{\mathrm{all}}+w_{\mathrm{top2}}+w_{\mathrm{wta}}=1$):
+\begin{equation}
+\begin{aligned}
+w_{\mathrm{all}} &= \mu_{\mathrm{low}}(\mu_{\mathrm{amb}} + 0.5\mu_{\mathrm{conf}}), \\
+w_{\mathrm{top2}} &= 0.5\mu_{\mathrm{low}}\mu_{\mathrm{conf}} + \mu_{\mathrm{high}}\mu_{\mathrm{amb}}, \quad
+w_{\mathrm{wta}} = \mu_{\mathrm{high}}\mu_{\mathrm{conf}}.
+\end{aligned}
+\end{equation}
+As visualized in Fig.~\ref{fig:it2core}(b)--(c), confident nuclei invoke WTA sharpness ($w_{\mathrm{wta}}\!\to\!1$), ambiguous edges blend the top-2 planes ($w_{\mathrm{top2}}$), and flat noisy background activates $N$-plane averaging ($w_{\mathrm{all}}$). The initial decision map
+\begin{equation}
+D_i = \frac{w_{\mathrm{all}}}{N} + w_{\mathrm{top2}}\,\frac{\mathbb{I}_{i\in\mathrm{top2}}}{2} + w_{\mathrm{wta}}\,\mathbb{I}_{i=i^\star}
+\end{equation}
+is refined by a noise-scaled guided filter~\cite{he2013guided} ($r=7$, $\varepsilon(\hat{\sigma}_Y)=\max(10^{-5},\, 2.5(\hat{\sigma}_Y/255)^2)$) to produce weights $W_i$. Impulse-masked blending computes the final AiF image:
+\begin{equation}
+I_{\mathrm{AiF}} = \frac{\sum_{i=1}^N W_i (1-M_{\mathrm{imp},i}) I_i}{\max\!\left(\sum_{i=1}^N W_i (1-M_{\mathrm{imp},i}),\, 10^{-12}\right)},
+\end{equation}
+falling back to the median of $3\times 3$-median-filtered RGB frames only where all planes are flagged. Optional DFT phase-correlation alignment (\texttt{NA-IT2-FIS+Align}) corrects lateral inter-slice drift before fusion.
+
+\section{Experimental Setup}
+\textbf{Datasets and Degradations:} We evaluate on full CCCID cytology~\cite{onishi2026cccid} (1{,}159 Z-stacks, $N=11$ planes, $384\times 384$ RGB, 17 classes, 611 slides), using disjoint held-out (85 stacks) and development (17 stacks) splits for full-reference and ablation tests. Five scenarios are tested: \emph{Clean}, \emph{Gauss10} ($\sigma=10$), \emph{Poisson--Gaussian} (gain $=1.0$, $\sigma_{\mathrm{read}}=3.0$), \emph{S\&P 1\%}, and \emph{Drift 1px}. For cross-domain testing, we run NA-IT2-FIS unchanged on Lytro~\cite{nejati2015multi}: 20 pairs ($N=2$) and 4 triples ($N=3$) across \emph{Clean}, \emph{Gauss10}, \emph{Poisson--Gaussian}, and \emph{S\&P 1\%}.
+
+\input{tables/table1_test85_benchmark}
+
+\textbf{Metrics, Protocols, and Statistics:} Full-reference quality reports PSNR, ROI-PSNR, and SSIM~\cite{wang2004ssim}; multi-source fusion quality uses $Q_{\mathrm{ABF}}$~\cite{xydeas2000objective} (multi-source $Q_{\mathrm{ABF}}^{11}$ and extreme-pair $Q_{\mathrm{ABF}}^{\mathrm{pair}}$) and mutual information (MI)~\cite{qu2002information}. Downstream 17-class screening enforces strict \emph{slide-level isolation} via 5-fold StratifiedGroupKFold (611 slides) over five fusion inputs (Center Slice $z_5$, Averaging, PCA, GFF, NA-IT2-FIS) under \emph{Matched} (same-noise train/test) and \emph{Clean$\to$Noisy} (clean train, noisy test) regimes:
+\begin{itemize}
+\item \emph{Classical ML Pipeline:} Logistic Regression, RBF-SVC, ExtraTrees, LightGBM, XGBoost, and their 5-model soft-voting ensemble on 274 handcrafted features (color, gradient, shape, LBP~\cite{ojala2002lbp,shariatmadar2013lbp}) and on 166 features without LBP (\emph{No-LBP}).
+\item \emph{Deep Learning Pipeline (ResNet18):} 75 ImageNet-pretrained ResNet18~\cite{he2016resnet} models ($5\text{ methods}\times 3\text{ scenarios}\times 5\text{ folds}$) at native $384\times 384$ (AdamW, $\mathrm{lr}=3\times 10^{-4}$, weight decay $0.01$, batch 32, 20 epochs, $D_4$ flips/transposes, cosine decay with warmup, FP16 on Tesla T4).
+\end{itemize}
+We apply two-sided Wilcoxon and exact McNemar tests, Holm--Bonferroni correction, and 1{,}000-iteration slide-cluster bootstrap 95\% CIs (text deltas use unrounded means).
+
+
+\section{Results and Discussion}
+\subsection{Fusion Quality Benchmark and Ablation}
+Table~\ref{tab:test85} compares NA-IT2-FIS against PCA, Haar DWT, LP, MSMG-CV~\cite{zhang2017msmg}, and GFF~\cite{li2013gff} on the held-out test split (85 stacks). On Clean stacks, NA-IT2-FIS matches GFF (56.50 vs.\ 56.53\,dB) while reaching the highest SSIM (0.9994). Under corruption, sharp baselines break down: NA-IT2-FIS exceeds GFF by +2.87\,dB (+0.0918 SSIM) on Gauss10, +3.16\,dB (+0.1283 SSIM) on Poisson--Gaussian, and +28.53\,dB on S\&P 1\% (and surpasses PCA by +1.79, +1.06, and +19.23\,dB, respectively). Optional DFT alignment boosts 1-px drift PSNR by +5.63\,dB (40.21$\to$45.85\,dB). Table~\ref{tab:ablation} validates each module: chroma cues add +0.25\,dB on Clean; exact KM beats Type-1 and Nie--Tan~\cite{nie2008type} in PSNR and SSIM on Gauss10 (0.8702 vs.\ 0.8649) and Poisson--Gaussian (0.7976 vs.\ 0.7906/0.7914, with a slight ROI-PSNR offset: 32.62 vs.\ 32.70/32.71\,dB); and impulse guarding prevents a 29.51\,dB S\&P 1\% collapse.
+
+\input{tables/table2_ablation}
+
+Across full CCCID ($N=1{,}159$, Wilcoxon with Holm correction), NA-IT2-FIS matches GFF on Clean $Q_{\mathrm{ABF}}^{\mathrm{pair}}$ (0.3857 vs.\ 0.3850, $p_{\mathrm{holm}}=0.087$) and significantly outperforms all four baselines on Poisson--Gaussian $Q_{\mathrm{ABF}}^{\mathrm{pair}}$ (0.3116 vs.\ 0.2643 Center Slice, 0.2639 PCA, 0.2608 Averaging, and 0.2333 GFF; all $p_{\mathrm{holm}}<10^{-117}$). On multi-source $Q_{\mathrm{ABF}}^{11}$, NA-IT2-FIS leads GFF by +0.0195 (Gauss10) and +0.0372 (Poisson--Gaussian, $p_{\mathrm{holm}}<10^{-180}$). Qualitative results on an unseen carcinoma-in-situ stack (Fig.~\ref{fig:cccid_qual}) illustrate how PCA blurs chromatin everywhere, GFF and Center Slice inject background grain and impulse dots, and NA-IT2-FIS preserves nuclear sharpness with clean background.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\columnwidth]{fig3_cccid_qualitative}
+\caption{Qualitative comparison on an unseen held-out CCCID stack ($N=11$ focal planes). Small red boxes mark the high-gradient nuclear ROI; opposite-corner boxes display its magnified inset.}
+\label{fig:cccid_qual}
+\end{figure}
+
+\input{tables/table3_downstream_classification}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.80\textwidth]{fig4_pareto_and_domain_shift}
+\caption{Quality--robustness Pareto trade-off and classification on CCCID ($N=1{,}159$, 611 slides). (a)~ResNet18 Clean$\to$Poisson--Gaussian Macro-F1 (95\% CI) vs.\ $Q_{\mathrm{ABF}}^{\mathrm{pair}}$; dashed line is the upper convex Pareto front (PCA is non-dominated, 0.0056 below the chord). (b)~\emph{Clean$\to$Noisy} Macro-F1 across Full-274, No-LBP-166, and ResNet18 (G10: Gauss10; PG: Poisson--Gaussian).}
+\label{fig:pareto}
+\end{figure*}
+
+\subsection{Downstream Classification and Pareto Frontier}
+Table~\ref{tab:downstream} summarizes all 17-class pipelines over 611 slides. In the 274-feature classical pipeline, all methods drop sharply under \emph{Clean$\to$Noisy} (e.g., GFF falls from 0.7900 to 0.3964 on Poisson--Gaussian). Ablation traces this fragility chiefly to micro-texture LBP~\cite{ojala2002lbp,shariatmadar2013lbp} amplifying background noise: dropping LBP (\emph{166 No-LBP}) lifts NA-IT2-FIS by +0.1482 on Gauss10 (0.5546$\to$0.7028) and +0.1450 on Poisson--Gaussian (0.4976$\to$0.6426) with negligible Clean shift (0.7880$\to$0.7833). Under \emph{No-LBP Clean$\to$Noisy}, NA-IT2-FIS defeats every baseline---vs.\ GFF (+0.0771/$p_{\mathrm{holm}}=2.80\times 10^{-14}$ on Gauss10; +0.0945/$6.84\times 10^{-19}$ on Poisson--Gaussian), Center Slice (+0.3268/+0.3423), Averaging (+0.0501/+0.0790), and PCA (+0.0513/+0.0626)---posting \textbf{8/8 Holm-significant wins} in the ensemble noisy-shift family ($m=8$, $p_{\mathrm{holm}}\le 9.23\times 10^{-4}$), and 7/8 globally ($m=120$: 6 classifiers $\times$ 4 baselines $\times$ 5 regimes; Poisson--Gaussian vs.\ PCA: $p_{\mathrm{mcnemar}}=7.77\times 10^{-4}$, $p_{\mathrm{holm},120}=0.066$).
+
+
+Fine-tuned ResNet18 ($384\times 384$) saturates \emph{Matched} accuracy at 92.5--93.4\% (Macro ROC-AUC 0.996--0.998) across methods. Under realistic \emph{Clean$\to$Noisy} shifts, however, GFF loses $-0.1307$ Macro-F1 on Gauss10 and $-0.2511$ on Poisson--Gaussian (and Center Slice drops $-0.2730$). NA-IT2-FIS drops only $-0.0342$ and $-0.0686$---\textbf{3.82$\times$} and \textbf{3.66$\times$} lower shift loss than GFF---outperforming GFF by +0.0879 ($p_{\mathrm{holm}}=1.38\times 10^{-12}$, 109 vs.\ 26 wins) and +0.1738 ($p_{\mathrm{holm}}=3.05\times 10^{-29}$, 194 vs.\ 31 wins), while keeping 97.6\% Top-3 accuracy (vs.\ 91.9\% GFF) and 0.9904 AUC.
+
+
+On ResNet18 \emph{Clean$\to$Noisy}, Averaging (0.8911/0.8714) and PCA (0.8791/0.8638) sit slightly above NA-IT2-FIS (0.8733/0.8389; PCA vs.\ NA-IT2-FIS on Gauss10 is non-significant, $p_{\mathrm{holm}}=0.281$; Poisson--Gaussian $p_{\mathrm{holm}}\le 4.94\times 10^{-3}$). Physically, global averaging suppresses variance uniformly ($\sigma/\sqrt{11}\approx 0.30\sigma$) on \emph{both} clean and noisy stacks, forcing CNNs trained on blurred inputs to rely on low-frequency color/shape. Yet such blurred imagery fails clinical legibility and loses edge transfer (Fig.~\ref{fig:pareto}(a)). NA-IT2-FIS thus occupies the practical sharp-and-robust Pareto-optimal corner: sharp AiF fidelity comparable to GFF, 96.3--98.0\% of Averaging's CNN robustness, and clear superiority across all baselines under explicit-feature screening.
+
+\input{tables/table4_lytro_zeroshot}
+
+\subsection{Zero-Shot Lytro Transfer and Stack-Depth Scaling}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.77\textwidth]{fig5_lytro_and_scaling}
+\caption{Zero-shot Lytro transfer and stack-depth scaling. (a)~Qualitative comparison on \texttt{lytro-20} ($N=2$); small red boxes mark the ROI and opposite-corner boxes show magnified insets. (b)~Multi-source $\Delta Q_{\mathrm{ABF}}$ (NA-IT2-FIS $-$ GFF, 95\% CI) separating natural Lytro ($N=2,3$) and cytology CCCID ($N=11$). Theoretical noise-amplitude suppression $1-1/\sqrt{N}$ equals 29\%, 42\%, and 70\%, respectively.}
+\label{fig:lytro}
+\end{figure*}
+Table~\ref{tab:lytro} confirms autonomous adaptation on natural Lytro stacks~\cite{nejati2015multi} without parameter retuning: Clean and S\&P 1\% inputs both yield $\hat{\sigma}_Y\le 0.37$\,DN (8-bit levels) since the impulse guard repairs outliers before MAD estimation, collapsing the FOU ($u_{\mathrm{epi}}=0.0000$, $w_{\mathrm{wta}}\ge 0.999$). Gaussian and Poisson--Gaussian noise ($\hat{\sigma}_Y\approx 6.3$--$6.7$\,DN) raise $u_{\mathrm{epi}}$ to 0.095--0.182 and shift 35.7--48.2\% mass to $w_{\mathrm{all}}$. On Lytro pairs ($N=2$, $n=20$), NA-IT2-FIS achieves 20/20 Holm-significant wins over GFF in Clean MI (+0.0614, $p_{\mathrm{holm}}=1.37\times 10^{-4}$), S\&P 1\% $Q_{\mathrm{ABF}}$ (+0.0808), and S\&P 1\% MI (+0.4025), plus 19/20 wins in noisy MI ($p_{\mathrm{holm}}\le 1.66\times 10^{-4}$); noisy $Q_{\mathrm{ABF}}$ wins 15/20 (Gauss10, $p_{\mathrm{raw}}=0.0064$, $p_{\mathrm{holm}}=0.083$) and 16/20 (Poisson--Gaussian, $p_{\mathrm{raw}}=0.0052$, $p_{\mathrm{holm}}=0.072$), while beating PCA 20/20 in every scenario ($p_{\mathrm{holm}}=1.37\times 10^{-4}$). PCA attains higher MI on noisy/triple stacks via global smoothing, but loses edge transfer ($Q_{\mathrm{ABF}}$). Fig.~\ref{fig:lytro}(a) shows clean edge preservation and impulse removal on \texttt{lytro-20}. Consistent with the $1-1/\sqrt{N}$ attenuation bound (29\%, 42\%, 70\% for $N=2,3,11$), Fig.~\ref{fig:lytro}(b) shows multi-source $\Delta Q_{\mathrm{ABF}}$ over GFF rising from +0.006/+0.007 ($N=2$) to +0.013/+0.018 ($N=3$) and +0.020/+0.037 ($N=11$) across the natural and cytology domains.
+
+
+
+\section{Limitations and Conclusion}
+Exact CPU-based KM reduction runs in 1.69\,s per noisy 11-plane Gauss10 stack (vs.\ 0.40\,s for GFF); GPU vectorization can enable interactive throughput, and future work will validate on real low-dose scanner captures and leverage $u_{\mathrm{epi}}$ for uncertainty-aware slide triage.
+
+Overall, \textbf{NA-IT2-FIS} unifies MAD-driven noise estimation, an expanding FOU, exact KM type reduction, a 4-rule fuzzy supervisor, SNR-gated chroma cues, and impulse guarding into a single training-free fusion architecture. It collapses to crisp Type-1 selection on clean stacks while smoothly engaging multi-plane denoising under corruption. Across 85-stack benchmarks, ablation, full CCCID ($N=1{,}159$, 611 slides), classical/ResNet18 screening, and zero-shot Lytro transfer, NA-IT2-FIS occupies the sharp-and-robust Pareto corner balancing clinical AiF sharpness, domain-shift robustness, and interpretable epistemic uncertainty.
+
+% Self-contained IEEEtran bibliography (17 verified citations ordered by first appearance; no BibTeX pass needed).
+\begin{thebibliography}{10}
+\providecommand{\url}[1]{#1}
+\csname url@samestyle\endcsname
+\providecommand{\newblock}{\relax}
+\providecommand{\bibinfo}[2]{#2}
+\providecommand{\BIBentrySTDinterwordspacing}{\spaceskip=0pt\relax}
+\providecommand{\BIBentryALTinterwordstretchfactor}{4}
+\providecommand{\BIBentryALTinterwordspacing}{\spaceskip=\fontdimen2\font plus
+\BIBentryALTinterwordstretchfactor\fontdimen3\font minus
+  \fontdimen4\font\relax}
+\providecommand{\BIBforeignlanguage}[2]{{%
+\expandafter\ifx\csname l@#1\endcsname\relax
+\typeout{** WARNING: IEEEtran.bst: No hyphenation pattern has been}%
+\typeout{** loaded for the language `#1'. Using the pattern for}%
+\typeout{** the default language instead.}%
+\else
+\language=\csname l@#1\endcsname
+\fi
+#2}}
+\providecommand{\BIBdecl}{\relax}
+\BIBdecl
+
+\bibitem{zhang2017msmg}
+Y.~Zhang, X.~Bai, and T.~Wang, ``Boundary finding based multi-focus image
+  fusion through multi-scale morphological focus-measure,'' \emph{Inf. Fusion},
+  vol.~35, pp. 81--101, 2017.
+
+\bibitem{li2013gff}
+S.~Li, X.~Kang, and J.~Hu, ``Image fusion with guided filtering,'' \emph{IEEE
+  Trans. Image Process.}, vol.~22, no.~7, pp. 2864--2875, 2013.
+
+\bibitem{nejati2015multi}
+M.~Nejati, S.~Samavi, and S.~Shirani, ``Multi-focus image fusion using
+  dictionary-based sparse representation,'' \emph{Inf. Fusion}, vol.~25, pp.
+  72--84, 2015.
+
+\bibitem{onishi2026cccid}
+T.~Onishi, T.~Miyamoto, Y.~Osawa, K.~Shibahara, M.~Nishimori, H.~Yakushiji,
+  S.~Ohno, and E.~Ohno, ``Dataset of multi-focus ({Z}-stack) images derived
+  from liquid-based cervical cancer cytology specimens,'' \emph{F1000Research},
+  vol.~15, p. 502, Apr. 2026.
+
+\bibitem{shariatmadar2021preprocessing}
+Z.~S. Shariatmadar and K.~Faez, ``A data-driven and biologically inspired
+  preprocessing scheme to improve visual object recognition,'' \emph{Comput.
+  Intell. Neurosci.}, vol. 2021, p. 6699335, 2021.
+
+\bibitem{amanlou2022reflection}
+A.~Amanlou, A.~A. Suratgar, J.~Tavoosi, A.~Mohammadzadeh, and A.~Mosavi,
+  ``Single-image reflection removal using deep learning: A systematic review,''
+  \emph{IEEE Access}, vol.~10, pp. 29\,937--29\,953, 2022.
+
+\bibitem{mendel2002type2}
+J.~M. Mendel and R.~I.~B. John, ``Type-2 fuzzy sets made simple,'' \emph{IEEE
+  Trans. Fuzzy Syst.}, vol.~10, no.~2, pp. 117--127, 2002.
+
+\bibitem{tavoosi2017type2}
+J.~Tavoosi, A.~A. Suratgar, and M.~B. Menhaj, ``Stability analysis of recurrent
+  type-2 {TSK} fuzzy systems with nonlinear consequent part,'' \emph{Neural
+  Comput. Appl.}, vol.~28, no.~1, pp. 47--56, 2017.
+
+\bibitem{karnik2001centroid}
+N.~N. Karnik and J.~M. Mendel, ``Centroid of a type-2 fuzzy set,'' \emph{Inf.
+  Sci.}, vol. 132, no. 1--4, pp. 195--220, 2001.
+
+\bibitem{ojala2002lbp}
+T.~Ojala, M.~Pietik{\"a}inen, and T.~M{\"a}enp{\"a}{\"a}, ``Multiresolution
+  gray-scale and rotation invariant texture classification with local binary
+  patterns,'' \emph{IEEE Trans. Pattern Anal. Mach. Intell.}, vol.~24, no.~7,
+  pp. 971--987, 2002.
+
+\bibitem{shariatmadar2013lbp}
+Z.~S. Shariatmadar and K.~Faez, ``Finger-knuckle-print recognition via encoding
+  local-binary-pattern,'' \emph{J. Circuits, Syst. Comput.}, vol.~22, no.~6, p.
+  1350050, 2013.
+
+\bibitem{he2016resnet}
+K.~He, X.~Zhang, S.~Ren, and J.~Sun, ``Deep residual learning for image
+  recognition,'' in \emph{Proc. IEEE Conf. Comput. Vis. Pattern Recognit.
+  (CVPR)}, 2016, pp. 770--778.
+
+\bibitem{nie2008type}
+M.~Nie and W.~W. Tan, ``Towards an efficient type-reduction method for interval
+  type-2 fuzzy logic systems,'' in \emph{Proc. IEEE Int. Conf. Fuzzy Syst.
+  (FUZZ-IEEE)}, 2008, pp. 1425--1432.
+
+\bibitem{he2013guided}
+K.~He, J.~Sun, and X.~Tang, ``Guided image filtering,'' \emph{IEEE Trans.
+  Pattern Anal. Mach. Intell.}, vol.~35, no.~6, pp. 1397--1409, 2013.
+
+\bibitem{wang2004ssim}
+Z.~Wang, A.~C. Bovik, H.~R. Sheikh, and E.~P. Simoncelli, ``Image quality
+  assessment: From error visibility to structural similarity,'' \emph{IEEE
+  Trans. Image Process.}, vol.~13, no.~4, pp. 600--612, 2004.
+
+\bibitem{xydeas2000objective}
+C.~S. Xydeas and V.~Petrovi{\'c}, ``Objective image fusion performance
+  measure,'' \emph{Electron. Lett.}, vol.~36, no.~4, pp. 308--309, 2000.
+
+\bibitem{qu2002information}
+G.~Qu, D.~Zhang, and P.~Yan, ``Information measure for performance of image
+  fusion,'' \emph{Electron. Lett.}, vol.~38, no.~7, pp. 313--315, 2002.
+
+\end{thebibliography}
+
+\end{document}

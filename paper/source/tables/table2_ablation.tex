@@ -1,0 +1,30 @@
+\begin{table}[t]
+\centering
+\caption{Component-Wise Ablation of NA-IT2-FIS (PSNR, ROI-PSNR [dB], and SSIM; Best in \textbf{Bold}).}
+\label{tab:ablation}
+\scriptsize
+\setlength{\tabcolsep}{2.8pt}
+\renewcommand{\arraystretch}{0.98}
+\begin{tabular}{llccc}
+\toprule
+\textbf{Scenario (Split)} & \textbf{Variant} & \textbf{PSNR} & \textbf{ROI} & \textbf{SSIM} \\
+\midrule
+Clean (Dev, $n=17$) & No-Chroma (Luma) & 56.81 & 52.82 & \textbf{0.9994} \\
+Clean (Dev, $n=17$) & \textbf{+Chroma (Full)} & \textbf{57.06} & \textbf{53.02} & \textbf{0.9994} \\
+\midrule
+Gauss10 (Dev, $n=17$) & Crisp Type-1 & 35.77 & 33.71 & 0.8649 \\
+Gauss10 (Dev, $n=17$) & Nie--Tan & 35.76 & 33.69 & 0.8649 \\
+Gauss10 (Dev, $n=17$) & \textbf{Exact KM (Full)} & \textbf{35.85} & \textbf{33.73} & \textbf{0.8702} \\
+\midrule
+Poisson-G.\ (Dev, $n=17$) & Crisp Type-1 & 33.84 & 32.70 & 0.7906 \\
+Poisson-G.\ (Dev, $n=17$) & Nie--Tan & 33.86 & \textbf{32.71} & 0.7914 \\
+Poisson-G.\ (Dev, $n=17$) & \textbf{Exact KM (Full)} & \textbf{33.91} & 32.62 & \textbf{0.7976} \\
+\midrule
+S\&P 1\% (Test, $n=85$) & w/o Imp.\ Guard & 21.83 & 24.40 & 0.3348 \\
+S\&P 1\% (Test, $n=85$) & \textbf{+Imp.\ Guard (Full)} & \textbf{51.34} & \textbf{49.64} & \textbf{0.9904} \\
+\midrule
+Drift 1px (Test, $n=85$) & Unaligned & 40.21 & 35.08 & 0.9821 \\
+Drift 1px (Test, $n=85$) & \textbf{+Align (DFT)} & \textbf{45.85} & \textbf{41.01} & \textbf{0.9920} \\
+\bottomrule
+\end{tabular}
+\end{table}
