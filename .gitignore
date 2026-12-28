@@ -9,3 +9,28 @@ data/processed/*
 !data/README.md
 .DS_Store
 Thumbs.db
+# External raw datasets & archives
+data/external/*
+
+# Training checkpoints (resumable local caches)
+results/_*_ckpts/
+results/*_ckpts/
+
+# Jupyter & temporary helper files
+.ipynb_checkpoints/
+update_repo_helper.ipynb
+*.bak
+
+# Draft IEEE paper folder inside src/ (final PDF goes in paper/paper.pdf)
+src/NA_IT2_FIS_IEEE_Paper/
+
+# LaTeX build artifacts
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
