@@ -1,4 +1,4 @@
-# Fuzzy Logic-Based Multi-Focus Image Fusion for Medical Imaging Applications
+# Noise-Adaptive Interval Type-2 Fuzzy Multi-Focus Image Fusion (NA-IT2-FIS) for Medical Cytology
 
 ## Student Information
 
@@ -6,93 +6,204 @@
 |---|---|---|
 | Hosein Pirmohamadi | 404123100 | [@HoseinPRM](https://github.com/HoseinPRM) |
 
+---
+
 ## Project Summary
 
-Multi-focus image fusion combines multiple images of the same scene taken with different focal settings into a single, fully focused image. In medical microscopy (such as liquid-based cytology), depth-of-field limitations cause parts of a cell specimen to appear blurred across individual focal planes. This project proposes a fuzzy logic-based multi-focus image fusion framework implemented in Python and evaluated on the real microscopic Z-stack dataset **CCCID**.
+**What problem are we solving?**  
+In digital optical microscopy, the lens has a very shallow depth-of-field. Because a single biological cell is 3D, one photograph cannot keep both the cell nucleus and the outer membrane in sharp focus at the same time. Instead, microscopes capture a **Z-stack** of 11 partially blurred images at different depths, and a **Multi-Focus Image Fusion (MFIF)** algorithm must merge them into one clean, **All-in-Focus (AiF)** image.
+
+**Why is this important?**  
+Existing training-free fusion methods face a painful trade-off:
+- **Sharpness-seeking methods** (like Guided Filter Fusion, `GFF`) produce razor-sharp results on clean images, but under real camera noise they mistake noisy grains for sharp edges and break down.
+- **Averaging-based methods** (like `PCA` and `Averaging`) suppress noise well, but blur important cellular boundaries even on clean slides.
+
+**What is our proposed solution (`NA-IT2-FIS`)?**  
+We designed a **training-free, Noise-Adaptive Interval Type-2 Fuzzy Inference System** that automatically measures how noisy each image stack is (using an 8-bin luminance-adaptive Median Absolute Deviation estimator) and adapts its behavior pixel by pixel:
+- On **clean images**, it collapses its uncertainty band to zero, behaving like a crisp Type-1 fuzzy system to match the sharpness of `GFF`.
+- On **noisy images**, it expands its **Footprint of Uncertainty (FOU)** and uses exact **Karnik–Mendel (KM)** type-reduction to separate confident sharp cellular edges (winner-take-all) from ambiguous noisy backgrounds (11-slice averaging), while an **Impulse Guard** suppresses salt-and-pepper spikes and optional **DFT Phase Correlation** corrects lateral microscope drift.
+
+**What did we achieve?**  
+Evaluated on **1,159 real cervical cytology Z-stacks (CCCID)** across 17 pathology classes and zero-shot on **natural Lytro images** (no retuning), `NA-IT2-FIS` matches `GFF` on clean stacks (`56.50 dB` vs. `56.53 dB`), roughly halves squared error under Gaussian (`+2.87 dB`) and Poisson–Gaussian (`+3.16 dB`) noise, gains `+28.53 dB` under 1% salt-and-pepper noise, and achieves a Pareto-optimal balance between visual edge sharpness and downstream AI diagnostic robustness (both classical ML ensembles and 75 fine-tuned `ResNet18` models).
+
+---
 
 ## Project Objectives
 
-- Complete literature review on fuzzy logic-based multi-focus medical image fusion (FBHFM, IFS, MFusionJ).
-- Prepare and structure the CCCID multi-focus cytology Z-stack dataset.
-- Implement the baseline fuzzy image fusion method (FBHFM) and classical baselines in Python.
-- Develop the proposed enhanced fuzzy logic fusion method with edge-preserving refinement.
-- Evaluate and compare results using quantitative metrics (EN, SF, AG, SD, $Q^{AB/F}$) and visual inspection.
+- Review classical and fuzzy multi-focus image fusion baselines (`FBHFM`, `PCA`, `Haar DWT`, `LP`, `MSMG-CV`, `GFF`).
+- Prepare and audit the full **CCCID** multi-focus cytology Z-stack dataset (`1,159` stacks, `611` independent slides, `17` classes) with zero slide-level data leakage.
+- Develop a noise-adaptive Interval Type-2 fuzzy fusion architecture (`NA-IT2-FIS`) with exact Karnik–Mendel reduction, luminance-adaptive noise sensing, impulse protection, and epistemic uncertainty mapping.
+- Validate every architectural component via full-reference benchmarks (`test85`), component-wise ablations, and paired statistical tests (`Wilcoxon`, `McNemar`, `Holm–Bonferroni`, and `1,000`-iteration slide-cluster bootstrap).
+- Evaluate downstream 17-class pathology classification (both handcrafted ML ensembles and fine-tuned `ResNet18`) under matched and `Clean -> Noisy` domain shift, and test zero-shot generalization on the **Lytro** dataset.
+
+---
 
 ## Project Status
 
 | Component | Status |
 | :--- | :--- |
-| Literature Review | In Progress |
-| Dataset Preparation | In Progress |
-| Baseline | In Progress |
-| Proposed Method | In Progress (V1) |
-| Experiments | In Progress |
-| Final Paper | Not Started |
+| Literature Review | ✅ Complete |
+| Dataset Preparation (`CCCID` & `Lytro`) | ✅ Complete |
+| Baselines (`FBHFM`, `PCA`, `DWT`, `LP`, `MSMG-CV`, `GFF`) | ✅ Complete |
+| Proposed Method (`NA-IT2-FIS` / `V5-Final`) | ✅ Complete |
+| Experiments (Full-Ref, Ablation, Downstream ML/DL, Zero-Shot) | ✅ Complete |
+| Final Technical Report & IEEE Paper | ✅ Complete |
 
+---
 
 ## Repository Navigation
 
 - [Project Proposal](docs/proposal.md)
-- [Progress Reports](docs/progress/)
+- [Plain-Language Methodology Guide](docs/methodology.md)
+- [Final Technical Report](docs/final_report.md)
+- [Weekly Progress Reports](docs/progress/)
+- [Dataset Instructions (`CCCID` & `Lytro`)](data/README.md)
+- [Results & Experiment Traceability](results/README.md)
 - [References](REFERENCES.md)
-- [Results](results/)
-- [Contribution Report](CONTRIBUTIONS.md)
-- [Final Paper](paper/paper.pdf)
+- [Personal Contribution Report](CONTRIBUTIONS.md)
+- [AI-Assisted Work Disclosure](docs/ai-usage.md)
+- [Final Paper (PDF & Source)](paper/paper.pdf)
+
+---
+
+## End-to-End Pipeline
+
+```mermaid
+flowchart LR
+    A[("Multi-Focus Z-Stack<br/>(N Focal Planes)")] --> B["Stage 1: Sensing<br/>Impulse Guard + 8-Bin MAD<br/>Multi-Scale Focus & Chroma"]
+    B --> C["Stage 2: IT2-FIS Core<br/>Adaptive FOU + Exact KM<br/>4-Rule Fuzzy Supervisor"]
+    C --> D["Noise-Scaled<br/>Guided Filter"]
+    C -.-> E(["Epistemic Uncertainty<br/>Diagnostic Map"])
+    D --> F(["All-in-Focus Image<br/>(NA-IT2-FIS)"])
+    F --> G["Evaluation:<br/>PSNR/SSIM, Q_ABF/MI,<br/>17-Class ML & ResNet18"]
+    style A fill:#f3e8ff,stroke:#7e22ce,stroke-width:1.5px
+    style C fill:#fee2e2,stroke:#b91c1c,stroke-width:2px
+    style F fill:#dcfce7,stroke:#15803d,stroke-width:2px
+```
+
+---
+
+## Key Results at a Glance
+
+### 1. Full-Reference Benchmark on `CCCID test85` (Mean PSNR [dB] / SSIM, `N = 11`)
+
+| Method | Clean | Gauss10 | Poisson–Gauss | S&P 1% | Drift 1px |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| `PCA (11)` | 36.28 / 0.9540 | 34.09 / 0.8572 | 32.76 / 0.7813 | 32.11 / 0.7692 | 35.61 / 0.9456 |
+| `Haar DWT (11)` | 38.72 / 0.9738 | 24.35 / 0.3033 | 21.94 / 0.2239 | 15.08 / 0.1096 | 36.47 / 0.9529 |
+| `LP (11)` | 54.44 / 0.9991 | 27.44 / 0.4501 | 24.71 / 0.3301 | 15.35 / 0.1298 | 40.55 / 0.9816 |
+| `MSMG-CV (11)` | 43.81 / 0.9920 | 29.20 / 0.5529 | 26.53 / 0.4191 | 17.04 / 0.1549 | 36.71 / 0.9685 |
+| `GFF (11)` | **56.53** / 0.9992 | 33.00 / 0.7785 | 30.65 / 0.6638 | 22.81 / 0.3829 | 40.41 / 0.9823 |
+| **`NA-IT2-FIS` (Proposed)** | 56.50 / **0.9994** | **35.88** / **0.8703** | **33.81** / **0.7921** | **51.34** / **0.9904** | 40.21 / 0.9821 |
+| **`NA-IT2-FIS + Align`** | — | — | — | — | **45.85** / **0.9920** |
+
+### 2. Downstream 17-Class Cytology Classification (`Clean -> Noisy` Domain Shift, `N = 1,159`, Macro-F1)
+
+| Pipeline | Test Noise | Center $z_5$ | Averaging | PCA | GFF | **NA-IT2-FIS** |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| Classical Ensemble (166 No-LBP) | `Gauss10` | 0.3759 | 0.6527 | 0.6515 | 0.6257 | **0.7028** |
+| Classical Ensemble (166 No-LBP) | `Poisson–Gauss` | 0.3003 | 0.5637 | 0.5800 | 0.5481 | **0.6426** |
+| `ResNet18` ($384\times 384$) | `Gauss10` | 0.7253 | **0.8911** | 0.8791 | 0.7855 | 0.8733 |
+| `ResNet18` ($384\times 384$) | `Poisson–Gauss` | 0.6296 | **0.8714** | 0.8638 | 0.6651 | 0.8389 |
+
+> **Why `NA-IT2-FIS` is Pareto-optimal:** In `ResNet18`, `Averaging` blurs clean training images so the network ignores fine edges (destroying clinical sharpness $Q_{\mathrm{ABF}}$). `NA-IT2-FIS` keeps sharp cellular edges for pathologists while retaining 96–98% of `Averaging`'s cross-domain robustness (`+0.1738` Macro-F1 over `GFF` under Poisson–Gaussian noise).
+
+---
 
 ## Installation
 
-1. Clone the repository: `git clone [https://github.com/HoseinPRM/fuzzy-2026-medical-image-fusion-hosein-pirmohamadi.git](https://github.com/HoseinPRM/fuzzy-2026-medical-image-fusion-hosein-pirmohamadi.git)`
-2. Create virtual environment: `python -m venv .venv` and activate `.venv\Scripts\activate`
-3. Install dependencies: `pip install -r requirements.txt`
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/HoseinPRM/fuzzy-2026-medical-image-fusion-hosein-pirmohamadi.git
+   cd fuzzy-2026-medical-image-fusion-hosein-pirmohamadi
+   ```
+
+2. Create and activate a virtual environment:
+   ```bash
+   python -m venv .venv
+   # Windows:
+   .venv\Scripts\activate
+   # Linux / macOS:
+   source .venv/bin/activate
+   ```
+
+3. Install dependencies:
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+4. Prepare the datasets (`CCCID` and optionally `Lytro`) following [data/README.md](data/README.md).
+
+---
 
 ## How to Run
 
-1. Run fusion: `python scripts/run_fusion.py --config configs/baseline.yaml`
-2. Run evaluation: `python scripts/evaluate.py --config configs/baseline.yaml`
+### Step 0: Verify Dataset Index
+```bash
+python scripts/verify_dataset.py
+```
+
+### Step 1: Export All-in-Focus Images & Full `N = 1,159` Metrics
+```bash
+python scripts/export_cccid_aif.py --selftest
+python scripts/export_cccid_aif.py --workers 6
+```
+
+### Step 2: Run Full-Dataset Paired Statistics (`Wilcoxon + Holm`)
+```bash
+python scripts/stage5_full_stats.py
+```
+
+### Step 3: Downstream Classical Classification (274 Full & 166 No-LBP Ablation)
+```bash
+python scripts/stage5_classify_classical.py --workers 6
+python scripts/stage5a_nolbp_full.py --workers 6
+```
+
+### Step 4: Downstream Deep Learning (`ResNet18`, 75 Models)
+- **Local CUDA GPU:**
+  ```bash
+  python scripts/stage5b_dl_cccid.py --arch resnet18 --selftest
+  python scripts/stage5b_dl_cccid.py --arch resnet18
+  ```
+- **Google Colab GPU:** Pack ZIPs with `python scripts/pack_stage5b_colab.py` and run `scripts/stage5b_colab.py --data-root <unzipped_dir> --out-dir <drive_out_dir> --arch resnet18`.
+
+### Step 5: Zero-Shot Generalization on Natural `Lytro` Images
+```bash
+python scripts/stage5c_lytro_eval.py --save-images
+```
+
+### Step 6: Generate All Publication Figures & LaTeX Tables
+```bash
+python scripts/stage6_paper_assets.py
+```
+
+*(Earlier Phase 1–4 baseline scripts remain available in `scripts/run_baseline.py`, `scripts/run_benchmark.py`, and `scripts/run_proposed_v1.py`.)*
+
+---
 
 ## Expected Output
 
-- Fused cellular images saved in `results/figures/`
-- Quantitative evaluation metrics exported to `results/tables/`
-- Execution logs saved in `results/logs/`
+- **Fused AiF Images & Manifest:** `data/processed/cccid_aif/` (`manifest.csv`, `cccid_full_metrics.csv`, and lossless PNGs per scenario/method).
+- **Statistical & Classification Tables:** `results/` (`cccid_full_n1159_stats.csv`, `stage5_classical_summary.csv`, `stage5a_nolbp_summary.csv`, `stage5b_resnet18_summary.csv`, `stage5c_lytro_results.csv`, plus `.npz` out-of-fold probability checkpoints).
+- **Paper Figures (300 DPI SVG/PDF/PNG) & LaTeX Tables:** `results/paper_assets/figures/` and `results/paper_assets/tables/`.
 
 ---
 
-## Problem Overview & Focal Profile
+## Repository Structure
 
-In bright-field optical microscopy, limited depth-of-field prevents capturing both the **cell nucleus** and **outer membrane/cytoplasm** sharply in a single focal plane. Using the **Cervical Cell Classification Image Dataset (CCCID)**—comprising 1,159 multi-focus Z-stacks across 17 pathology classes (11 focal planes per stack, `Z = 0..10`)—this repository benchmarks classical non-fuzzy methods, fuzzy baseline fusion (`FBHFM`), and an iterative **Proposed Fuzzy-Guided (`V1`)** enhancement.
-
-![Z-Stack Focus Profile](results/figures/visualization_suite/01_zstack_focus_profile.png)
-
----
-
-## Scientific Pipeline & Repository Structure
-
-### End-to-End Processing Pipeline
-```mermaid
-flowchart LR
-    A[("CCCID Z-Stacks<br/>(11 Focal Planes)")] --> B["Focal Plane<br/>Selection"]
-    B --> C1["Fuzzy Baseline<br/>(FBHFM)"]
-    B --> C2["Non-Fuzzy<br/>(Avg / DWT / GFF)"]
-    B --> C3["Proposed V1<br/>(Sparsity + Guided)"]
-    C1 & C2 & C3 --> D["No-Reference Metrics<br/>(EN, SF, AG, SD, Q_ABF)"]
-    D --> E(["All-in-Focus Image<br/>& ROI Analysis"])
-    style A fill:#f3e8ff,stroke:#7e22ce,stroke-width:1.5px
-    style C3 fill:#dbeafe,stroke:#1d4ed8,stroke-width:2px
-    style E fill:#dcfce7,stroke:#15803d,stroke-width:1.5px
-```
-
-### Repository Structure
 ```text
 fuzzy-2026-medical-image-fusion-hosein-pirmohamadi/
-├── configs/          # Hyperparameters & experiment settings (baseline.yaml)
-├── data/             # CCCID dataset & cached local focus features
-├── docs/             # Literature review & dataset documentation
-├── results/          # Exported CSV tables & 300-DPI comparison figures
-├── scripts/          # Reproducible runners (baseline, benchmark, proposed_v1, visualize)
-└── src/              # Core modules (dataset, metrics, fuzzy_baseline, non_fuzzy, proposed_v1)
+├── README.md
+├── CONTRIBUTIONS.md
+├── REFERENCES.md
+├── requirements.txt
+├── configs/                 # Experiment configs (baseline.yaml)
+├── data/                    # Dataset download & structure guide (data/README.md)
+├── docs/                    # Proposal, plain-language methodology, final report, AI usage, weekly progress
+├── notebooks/               # Exploratory lab notebooks (v2_research_lab.ipynb)
+├── paper/                   # Final IEEE paper PDF (paper/paper.pdf) & LaTeX source
+├── results/                 # Quantitative CSV tables, stats, & publication figures
+├── scripts/                 # Reproducible end-to-end execution scripts
+└── src/                     # Core fusion & evaluation modules (v5_it2_fis.py, dataset.py, metrics.py, ...)
 ```
-
----
-
-
