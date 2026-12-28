@@ -34,7 +34,7 @@ Evaluated on **1,159 real cervical cytology Z-stacks (CCCID)** across 17 patholo
 - Prepare and audit the full **CCCID** multi-focus cytology Z-stack dataset (`1,159` stacks, `611` independent slides, `17` classes) with zero slide-level data leakage.
 - Develop a noise-adaptive Interval Type-2 fuzzy fusion architecture (`NA-IT2-FIS`) with exact Karnik–Mendel reduction, luminance-adaptive noise sensing, impulse protection, and epistemic uncertainty mapping.
 - Validate every architectural component via full-reference benchmarks (`test85`), component-wise ablations, and paired statistical tests (`Wilcoxon`, `McNemar`, `Holm–Bonferroni`, and `1,000`-iteration slide-cluster bootstrap).
-- Evaluate downstream 17-class pathology classification (both handcrafted ML ensembles and fine-tuned `ResNet18`) under matched and `Clean -> Noisy` domain shift, and test zero-shot generalization on the **Lytro** dataset.
+- Evaluate downstream 17-class pathology classification (both handcrafted ML ensembles and fine-tuned `ResNet18`) under matched and `Clean → Noisy` domain shift, and test zero-shot generalization on the **Lytro** dataset.
 
 ---
 
@@ -97,16 +97,16 @@ flowchart LR
 | **`NA-IT2-FIS` (Proposed)** | 56.50 / **0.9994** | **35.88** / **0.8703** | **33.81** / **0.7921** | **51.34** / **0.9904** | 40.21 / 0.9821 |
 | **`NA-IT2-FIS + Align`** | — | — | — | — | **45.85** / **0.9920** |
 
-### 2. Downstream 17-Class Cytology Classification (`Clean -> Noisy` Domain Shift, `N = 1,159`, Macro-F1)
+### 2. Downstream 17-Class Cytology Classification (`Clean → Noisy` Domain Shift, `N = 1,159`, Macro-F1)
 
-| Pipeline | Test Noise | Center $z_5$ | Averaging | PCA | GFF | **NA-IT2-FIS** |
+| Pipeline | Test Noise | Center `z5` | Averaging | PCA | GFF | **NA-IT2-FIS** |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
 | Classical Ensemble (166 No-LBP) | `Gauss10` | 0.3759 | 0.6527 | 0.6515 | 0.6257 | **0.7028** |
 | Classical Ensemble (166 No-LBP) | `Poisson–Gauss` | 0.3003 | 0.5637 | 0.5800 | 0.5481 | **0.6426** |
-| `ResNet18` ($384\times 384$) | `Gauss10` | 0.7253 | **0.8911** | 0.8791 | 0.7855 | 0.8733 |
-| `ResNet18` ($384\times 384$) | `Poisson–Gauss` | 0.6296 | **0.8714** | 0.8638 | 0.6651 | 0.8389 |
+| `ResNet18` (`384×384`) | `Gauss10` | 0.7253 | **0.8911** | 0.8791 | 0.7855 | 0.8733 |
+| `ResNet18` (`384×384`) | `Poisson–Gauss` | 0.6296 | **0.8714** | 0.8638 | 0.6651 | 0.8389 |
 
-> **Why `NA-IT2-FIS` is Pareto-optimal:** In `ResNet18`, `Averaging` blurs clean training images so the network ignores fine edges (destroying clinical sharpness $Q_{\mathrm{ABF}}$). `NA-IT2-FIS` keeps sharp cellular edges for pathologists while retaining 96–98% of `Averaging`'s cross-domain robustness (`+0.1738` Macro-F1 over `GFF` under Poisson–Gaussian noise).
+> **Why `NA-IT2-FIS` is Pareto-optimal:** In `ResNet18`, `Averaging` blurs clean training images so the network ignores fine edges (destroying clinical sharpness `Q_ABF`). `NA-IT2-FIS` keeps sharp cellular edges for pathologists while retaining 96–98% of `Averaging`'s cross-domain robustness (`+0.1738` Macro-F1 over `GFF` under Poisson–Gaussian noise).
 
 ---
 
