@@ -109,16 +109,24 @@ flowchart LR
 > **Why `NA-IT2-FIS` is Pareto-optimal:** In `ResNet18`, `Averaging` blurs clean training images so the network ignores fine edges (destroying clinical sharpness `Q_ABF`). `NA-IT2-FIS` keeps sharp cellular edges for pathologists while retaining 96–98% of `Averaging`'s cross-domain robustness (`+0.1738` Macro-F1 over `GFF` under Poisson–Gaussian noise).
 
 
-### 3. Visual Highlights from the Paper
+### 3. Seeing the Results in Action
 
-#### Qualitative Comparison on `CCCID` (`Clean`, `Gauss10`, `Poisson–Gauss`, `S&P 1%`)
-![CCCID Qualitative Comparison](results/paper_assets/figures/fig3_cccid_qualitative.png)
+#### How Well Does It Clean Real Cell Images?
+Each row shows the same microscope sample under a different condition (clean, grainy Gaussian noise, camera Poisson–Gaussian noise, and black-and-white salt-and-pepper specks). The red square zooms into fine cell details: **Center Slice** leaves parts blurry, **PCA** smooths out noise by blurring cell edges, and **GFF** keeps noise specks right on top of the cells—while **NA-IT2-FIS** keeps cellular boundaries sharp and clean across all four conditions.
 
-#### Downstream Pareto Frontier & Cross-Domain Robustness (`ResNet18` & Classical ML)
-![Pareto Frontier and Domain Shift](results/paper_assets/figures/fig4_pareto_and_domain_shift.png)
+![Cell Image Comparison Under Different Noise Types](results/paper_assets/figures/fig3_cccid_qualitative.png)
 
-#### Zero-Shot Generalization on Natural `Lytro` Images & Multi-Source Gain
-![Lytro Zero-Shot and Scaling](results/paper_assets/figures/fig5_lytro_and_scaling.png)
+#### Balancing Sharpness for Doctors and Reliability for AI
+- **Left:** Ideally, a fusion method should sit in the **top-right corner**—sharp edges for human inspection (horizontal axis) *and* reliable pathology classification under noise (vertical axis). **Averaging** and **PCA** survive noise mostly by blurring everything, while **GFF** drops sharply when noise appears; **NA-IT2-FIS** stays clearly on the Pareto-optimal edge with sharp cells and high AI accuracy.
+- **Right:** Accuracy across different classifiers (traditional ML and deep learning `ResNet18`) when trained on clean images and tested on noisy ones. **NA-IT2-FIS** stays strong everywhere and leads all methods once noise-sensitive `LBP` texture features are removed.
+
+![Sharpness vs AI Robustness Comparison](results/paper_assets/figures/fig4_pareto_and_domain_shift.png)
+
+#### Does It Work on Everyday Photos Too? (Without Any Retuning)
+- **Left:** Tested directly on standard **Lytro** camera photos (two focal planes merged without changing a single parameter). Under clean lighting and salt-and-pepper specks, **NA-IT2-FIS** keeps the image crisp and speckle-free compared to **PCA** (blurry) and **GFF** (noisy).
+- **Right:** Every bar shows how much sharper **NA-IT2-FIS** is than **GFF** under noise (`Gaussian` and `Poisson–Gaussian`). As more focal slices are available (`2 → 3 → 11`), our method gets even more room to cancel random noise on flat backgrounds while protecting real edges—widening its lead automatically.
+
+![Generalization to Everyday Multi-Focus Photos and More Slices](results/paper_assets/figures/fig5_lytro_and_scaling.png)
 
 ---
 
