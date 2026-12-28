@@ -1,0 +1,20 @@
+\begin{table*}[t]
+\centering
+\caption{Full-Reference Multi-Focus Fusion Benchmark on CCCID \texttt{test85} ($N=11$ Focal Planes, Mean PSNR [dB] / SSIM) and Runtime. Best Values per Scenario Are in \textbf{Bold}.}
+\label{tab:test85}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Method} & \textbf{Clean} & \textbf{Gauss10} & \textbf{Poisson-G.} & \textbf{S\&P 1\%} & \textbf{Drift 1px} & \textbf{Time (s)} \\
+\midrule
+PCA (11) & 36.28 / 0.9540 & 34.09 / 0.8572 & 32.76 / 0.7813 & 32.11 / 0.7692 & 35.61 / 0.9456 & 0.03 \\
+Haar DWT (11) & 38.72 / 0.9738 & 24.35 / 0.3033 & 21.94 / 0.2239 & 15.08 / 0.1096 & 36.47 / 0.9529 & 0.21 \\
+LP (11) & 54.44 / 0.9991 & 27.44 / 0.4501 & 24.71 / 0.3301 & 15.35 / 0.1298 & 40.55 / 0.9816 & 0.18 \\
+MSMG-CV (11) & 43.81 / 0.9920 & 29.20 / 0.5529 & 26.53 / 0.4191 & 17.04 / 0.1549 & 36.71 / 0.9685 & 0.23 \\
+GFF (11) & \textbf{56.53} / 0.9992 & 33.00 / 0.7785 & 30.65 / 0.6638 & 22.81 / 0.3829 & 40.41 / 0.9823 & 0.40 \\
+\midrule
+V5-Final & 56.50 / \textbf{0.9994} & \textbf{35.88} / \textbf{0.8703} & \textbf{33.81} / \textbf{0.7921} & \textbf{51.34} / \textbf{0.9904} & 40.21 / 0.9821 & 1.69 \\
+V5-Final+Align & -- & -- & -- & -- & \textbf{45.85} / \textbf{0.9920} & 1.19 \\
+\bottomrule
+\end{tabular}
+\end{table*}
