@@ -55,95 +55,95 @@ Evaluated on **1,159 real cervical cytology Z-stacks (CCCID)** across 17 patholo
 
 ![Project Roadmap and Development Timeline](docs/assets/project_timeline.svg)
 
-> **Click any phase below** to read a plain-language explanation of what each block in the roadmap does—no prior background in fuzzy logic or medical imaging required.
+> Click any phase below to see the details of each step.
 
 <details>
-<summary><b>Phase 1 — Literature & Baselines</b> (8 steps: understanding the field & building fair comparisons)</summary>
+<summary><b>Phase 1: Literature & Baselines</b> (8 steps)</summary>
 
-Before inventing a new method, we studied how existing algorithms combine partially blurred photos and built standard baselines so every improvement could be measured fairly:
+Reviewing prior multi-focus fusion methods, implementing reference baselines, and running initial prototypes:
 
-- **Literature Review:** Surveyed classical and fuzzy multi-focus image fusion methods to see why sharpness-focused methods break under noise while smoothing methods blur cell edges.
-- **FBHFM:** Implemented an existing fuzzy fusion baseline to compare our proposed fuzzy design against a closely related fuzzy reference.
-- **PCA & Averaging:** Added two statistical references—simple **Averaging** (blends all slices equally, calm against noise but blurry) and **PCA** (weights slices by overall brightness variance).
-- **Haar DWT:** Implemented a wavelet-based baseline that separates coarse shapes from fine details using the Haar Discrete Wavelet Transform before combining them.
-- **LP:** Implemented Laplacian Pyramid fusion, which merges images layer by layer from broad background shapes down to fine edges.
-- **MSMG-CV:** Added a multi-scale gradient baseline that measures local edge strength across multiple scales to pick the sharpest regions.
-- **GFF:** Implemented Guided Filter Fusion—one of the sharpest training-free methods on clean microscope images, serving as our main sharpness benchmark.
-- **Early Prototypes:** Built initial exploration scripts (`run_baseline.py`, `run_benchmark.py`, `run_proposed_v1.py`) and the `v2_research_lab.ipynb` notebook before finalizing the architecture.
+- **Literature Review:** Surveyed classical and fuzzy multi-focus image fusion methods to compare how edge-focused and smoothing approaches behave under noise.
+- **FBHFM:** Implemented a fuzzy fusion baseline for comparison against a related fuzzy approach (earlier baseline stage).
+- **PCA & Averaging:** Added two statistical baselines, simple Averaging (equal weights across all slices) and PCA (variance-based weighting), which suppress noise at the cost of softer edges.
+- **Haar DWT:** Implemented a wavelet-based fusion baseline using the Haar Discrete Wavelet Transform.
+- **LP:** Implemented Laplacian Pyramid fusion to merge image layers from coarse background structure to fine detail.
+- **MSMG-CV:** Added a multi-scale gradient baseline that selects sharper regions based on local edge strength across scales.
+- **GFF:** Implemented Guided Filter Fusion, a strong sharpness benchmark among training-free methods on clean stacks.
+- **Early Prototypes:** Built initial scripts (run_baseline.py, run_benchmark.py, run_proposed_v1.py) and the exploratory notebook v2_research_lab.ipynb before finalizing the architecture.
 
 </details>
 
 <details>
-<summary><b>Phase 2 — Dataset Preparation</b> (5 steps: organizing real data without hidden leakage)</summary>
+<summary><b>Phase 2: Dataset Preparation</b> (5 steps)</summary>
 
-Reliable results start with clean, properly split data so models are never accidentally tested on images they already saw during training:
+Organizing and auditing both datasets with slide-level separation to prevent data leakage:
 
-- **CCCID Cytology:** Organized the main medical dataset of **1,159** cervical cytology Z-stacks (**11** depth slices each) taken from **611** unique glass slides.
-- **Slide-Group Split:** Grouped all stacks from the same glass slide together across **17** pathology classes to ensure zero slide-level data leakage during evaluation.
-- **Index Audit:** Created `scripts/verify_dataset.py` to check file paths, stack integrity, and dataset indexing automatically before running experiments.
-- **test85 Subset:** Set aside the `test85` benchmark subset for full-reference testing, where every fusion method is scored directly against clean reference targets.
-- **Lytro Natural:** Prepared the standard everyday **Lytro** camera dataset (multi-focus **Pairs** with `N = 2` and **Triples** with `N = 3`) to test generalization outside microscopy.
-
-</details>
-
-<details>
-<summary><b>Phase 3 — NA-IT2-FIS Method</b> (8 steps: designing the noise-adaptive fuzzy core)</summary>
-
-This is the core algorithm developed in this project—a training-free system that senses how noisy a stack is and adapts pixel by pixel:
-
-- **Impulse Guard:** Flags extreme black-and-white salt-and-pepper noise spikes early and sends an **Impulse Mask** bypass path to zero out their weight during final blending.
-- **8-Bin MAD Noise:** Measures image noise across **8** brightness bins using a Median Absolute Deviation estimator, allowing it to handle camera noise whose strength changes from dark to bright areas.
-- **Focus & Chroma:** Extracts multi-scale local sharpness cues and color (`Chroma`) information for every slice so real cell boundaries stand out from flat backgrounds.
-- **IT2-FIS + Exact KM:** Scores each slice using an Interval Type-2 Fuzzy Inference System with exact Karnik–Mendel type-reduction; on clean stacks its uncertainty band collapses to zero (behaving like a crisp Type-1 fuzzy system), while on noisy stacks the band widens to avoid mistaking noise for focus.
-- **4-Rule Supervisor:** Uses four simple fuzzy rules to decide per pixel whether to trust the **sharpest** slice, average the **top-2** slices, or **average all** slices together.
-- **Guided Filter:** Smooths the fuzzy weight maps along real cellular edges (scaled automatically by noise level) to prevent glowing halos around cells.
-- **DFT Drift Align:** Provides an optional phase-correlation step using the Discrete Fourier Transform to align slightly shifted microscope slices before fusion.
-- **Epistemic Map:** Optionally generates a diagnostic uncertainty map highlighting ambiguous regions where the algorithm was less confident, useful for quality inspection.
+- **CCCID Cytology:** Organized 1,159 cervical cytology Z-stacks (11 focal slices per stack) collected from 611 unique slides.
+- **Slide-Group Split:** Grouped all stacks from the same glass slide across 17 pathology classes so no slide appears in both training and test splits.
+- **Index Audit:** Added scripts/verify_dataset.py to verify file paths, stack completeness, and dataset indexing prior to running experiments.
+- **test85 Subset:** Reserved the test85 subset for full-reference benchmarking against reference All-in-Focus images.
+- **Lytro Natural:** Prepared the natural Lytro multi-focus camera dataset as Pairs (N = 2) and Triples (N = 3) for out-of-domain testing.
 
 </details>
 
 <details>
-<summary><b>Phase 4 — Benchmarks & Statistics</b> (6 steps: proving improvements are real, not luck)</summary>
+<summary><b>Phase 3: NA-IT2-FIS Method</b> (8 steps)</summary>
 
-Instead of trusting visual impressions alone, we tested every method under realistic degradations and checked whether differences were statistically reliable:
+Components of the proposed training-free, noise-adaptive Interval Type-2 fuzzy fusion pipeline:
 
-- **5 Test Scenarios:** Evaluated fusion under **Clean**, Gaussian noise (**G10**), camera Poisson–Gaussian noise (**PG**), 1% salt-and-pepper noise (**S&P**), and 1-pixel lateral microscope drift (**Drift**).
-- **Full-Ref (test85):** Measured pixel accuracy (**PSNR**, in dB) and structural fidelity (**SSIM**) on the `test85` benchmark subset.
-- **Full N=1,159 Run:** Exported lossless PNG All-in-Focus images for all **1,159** stacks and computed edge-transfer sharpness (**Q_ABF**) and mutual information (**MI**).
-- **Ablation Studies:** Tested disabling individual pieces of the pipeline to confirm that each component genuinely improves performance.
-- **Wilcoxon & Holm:** Ran paired non-parametric Wilcoxon signed-rank tests with Holm–Bonferroni correction across all **1,159** stacks (`scripts/stage5_full_stats.py`) to guard against false positives.
-- **Cluster Bootstrap:** Applied **1,000** iterations of slide-cluster bootstrapping to build 95% confidence intervals that properly account for stacks sharing the same glass slide.
-
-</details>
-
-<details>
-<summary><b>Phase 5 — AI & Zero-Shot Testing</b> (7 steps: real diagnostic value & everyday photos)</summary>
-
-A sharp picture is only half the story—we checked whether our fused images actually help AI systems diagnose disease accurately, and whether the method works on ordinary photos:
-
-- **ML: 274 Full:** Trained a classical machine-learning ensemble on **274** handcrafted image features for 17-class cytology classification (`scripts/stage5_classify_classical.py`).
-- **ML: 166 No-LBP:** Repeated the classical experiment after removing noise-sensitive Local Binary Pattern (`LBP`) texture features, leaving **166** features (`scripts/stage5a_nolbp_full.py`).
-- **75 ResNet18 Models:** Fine-tuned **75** `ResNet18` deep learning models on `384×384` images (with scripts supporting both local CUDA GPUs and Google Colab).
-- **Domain Shift:** Tested classifiers both on matching image conditions and under **Clean → Noisy** domain shift (trained on clean slides, then suddenly tested on noisy ones).
-- **McNemar & OOF:** Checked classification differences with paired McNemar tests and saved out-of-fold probability checkpoints (`.npz`) so every result can be re-checked later.
-- **Pareto Frontier:** Plotted visual edge sharpness (`Q_ABF`) against AI accuracy (`Macro-F1`) to show **NA-IT2-FIS** achieves the best balance rather than blurring cells just to resist noise.
-- **Zero-Shot Lytro Transfer:** Ran the exact same settings with **zero retuning** on natural **Lytro** camera photos, showing how the sharpness advantage over GFF grows as more focal slices become available (`N = 2, 3` on Lytro vs. `N = 11` on CCCID).
+- **Impulse Guard:** Flags extreme salt-and-pepper noise pixels early and passes an Impulse Mask bypass to zero out their weight during final blending.
+- **8-Bin MAD Noise:** Estimates noise across 8 luminance bins using Median Absolute Deviation to handle brightness-dependent camera noise.
+- **Focus & Chroma:** Extracts multi-scale local sharpness and chroma (color) cues for each slice to separate real cell boundaries from flat backgrounds.
+- **IT2-FIS + Exact KM:** Scores slices using an Interval Type-2 Fuzzy Inference System with exact Karnik-Mendel type-reduction; on clean stacks the uncertainty band collapses to zero (Type-1 behavior), while on noisy stacks it widens to resist noise.
+- **4-Rule Supervisor:** Applies four fuzzy rules to blend between the sharpest slice, top-2 average, and all-slice average at each pixel.
+- **Guided Filter:** Smooths fuzzy weight maps along cell edges, scaled by the estimated noise level, to reduce halo artifacts.
+- **DFT Drift Align:** Optional Discrete Fourier Transform phase-correlation step to compensate for lateral microscope drift before fusion.
+- **Epistemic Map:** Optional diagnostic uncertainty map highlighting ambiguous regions where slice selection confidence is low.
 
 </details>
 
 <details>
-<summary><b>Phase 6 — Paper & Final Delivery</b> (8 steps: packaging everything clearly & reproducibly)</summary>
+<summary><b>Phase 4: Benchmarks & Statistics</b> (6 steps)</summary>
 
-Finally, we turned the code, results, and visual explanations into a clean, well-documented repository that anyone can explore or re-run:
+Evaluating fusion quality across degradations with component ablations and paired statistical tests:
 
-- **300-DPI Assets:** Automated generation of publication-ready figures (`SVG`, `PDF`, `PNG` at 300 DPI) and `LaTeX` tables via `scripts/stage6_paper_assets.py`.
-- **IEEE-Format Paper:** Compiled the final paper in IEEE format (`paper/paper.pdf`) together with its editable source (`paper/source/main.tex`).
-- **Proposal & Final:** Wrote and archived the initial project proposal and the final technical report inside `docs/`.
-- **Weekly Reports:** Organized weekly progress reports in `docs/` to document steady project development over time.
-- **Dataset & Method:** Provided step-by-step dataset setup instructions (`data/README.md`) and a plain-language methodology guide for non-specialists.
-- **Refs & Disclosures:** Included the full reference list (`REFERENCES.md`), personal contribution report (`CONTRIBUTIONS.md`), and an AI-assisted work disclosure.
-- **Reproducibility:** Added configuration files (`configs/baseline.yaml`), a `tests/` directory, and built-in `--selftest` sanity checks across key scripts.
-- **GitHub & PR Flow:** Maintained clean branch-and-pull-request version control and created custom vector SVG diagrams (`pipeline_overview.svg` and `project_timeline.svg`) for the homepage.
+- **5 Test Scenarios:** Tested Clean, Gaussian noise (Gauss10), Poisson-Gaussian noise (PG), 1% salt-and-pepper noise (S&P 1%), and 1-pixel lateral drift (Drift 1px).
+- **Full-Ref (test85):** Computed full-reference PSNR (dB) and SSIM on the test85 subset across all test scenarios.
+- **Full N=1,159 Run:** Exported lossless PNG All-in-Focus outputs for all 1,159 stacks and computed edge-transfer sharpness (Q_ABF) and mutual information (MI).
+- **Ablation Studies:** Disabled individual components to verify their contribution to the final performance.
+- **Wilcoxon & Holm:** Ran paired Wilcoxon signed-rank tests with Holm-Bonferroni correction across all 1,159 stacks (scripts/stage5_full_stats.py).
+- **Cluster Bootstrap:** Applied 1,000-iteration slide-cluster bootstrapping for 95% confidence intervals accounting for stacks from the same slide.
+
+</details>
+
+<details>
+<summary><b>Phase 5: AI & Zero-Shot Testing</b> (7 steps)</summary>
+
+Measuring downstream 17-class classification robustness and zero-shot performance on natural images:
+
+- **ML: 274 Full:** Trained a classical machine-learning ensemble on 274 handcrafted features for 17-class cytology classification (scripts/stage5_classify_classical.py).
+- **ML: 166 No-LBP:** Repeated the classical pipeline after removing noise-sensitive Local Binary Pattern (LBP) features, leaving 166 features (scripts/stage5a_nolbp_full.py).
+- **75 ResNet18 Models:** Fine-tuned 75 ResNet18 models at 384x384 resolution using scripts supporting both local CUDA GPUs and Google Colab.
+- **Domain Shift:** Evaluated classifiers under both matched conditions and Clean to Noisy domain shift (trained on clean images and tested on noisy ones).
+- **McNemar & OOF:** Checked classification differences with paired McNemar tests and saved out-of-fold probability checkpoints (.npz) for verification.
+- **Pareto Frontier:** Compared edge transfer sharpness (Q_ABF) against Macro-F1 to show NA-IT2-FIS preserves sharp boundaries while maintaining robustness under noise.
+- **Zero-Shot Lytro Transfer:** Applied the exact same parameters with no retuning on Lytro natural images, comparing the gain over GFF across stack depths from N = 2 and N = 3 (Lytro) to N = 11 (CCCID).
+
+</details>
+
+<details>
+<summary><b>Phase 6: Paper & Final Delivery</b> (8 steps)</summary>
+
+Preparing publication assets, documentation, reports, and a reproducible repository:
+
+- **300-DPI Assets:** Generated 300-DPI figures (SVG, PDF, PNG) and LaTeX tables via scripts/stage6_paper_assets.py.
+- **IEEE-Format Paper:** Finalized the paper in IEEE format (paper/paper.pdf) along with its editable LaTeX source (main.tex).
+- **Proposal & Final:** Archived the project proposal and final technical report in docs/.
+- **Weekly Reports:** Organized weekly progress reports in docs/ to record development over the project timeline.
+- **Dataset & Method:** Added dataset setup instructions (data/README.md) and a plain-language methodology guide.
+- **Refs & Disclosures:** Included the reference list (REFERENCES.md), personal contribution report (CONTRIBUTIONS.md), and an AI-assisted work disclosure.
+- **Reproducibility:** Provided experiment config (configs/baseline.yaml), the tests/ folder structure, and --selftest checks in key execution scripts.
+- **GitHub & PR Flow:** Maintained a branch-and-pull-request workflow and added custom SVG diagrams (pipeline_overview.svg and project_timeline.svg) to the homepage.
 
 </details>
 
