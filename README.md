@@ -186,26 +186,13 @@ Preparing publication assets, documentation, reports, and a reproducible reposit
 
 ## Key Results at a Glance
 
-### 1. Full-Reference Benchmark on `CCCID test85` (Mean PSNR [dB] / SSIM, `N = 11`)
+### 1. Full-Reference Benchmark on CCCID test85 (Mean PSNR [dB] / SSIM, N = 11)
 
-| Method | Clean | Gauss10 | Poisson–Gauss | S&P 1% | Drift 1px |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| `PCA (11)` | 36.28 / 0.9540 | 34.09 / 0.8572 | 32.76 / 0.7813 | 32.11 / 0.7692 | 35.61 / 0.9456 |
-| `Haar DWT (11)` | 38.72 / 0.9738 | 24.35 / 0.3033 | 21.94 / 0.2239 | 15.08 / 0.1096 | 36.47 / 0.9529 |
-| `LP (11)` | 54.44 / 0.9991 | 27.44 / 0.4501 | 24.71 / 0.3301 | 15.35 / 0.1298 | 40.55 / 0.9816 |
-| `MSMG-CV (11)` | 43.81 / 0.9920 | 29.20 / 0.5529 | 26.53 / 0.4191 | 17.04 / 0.1549 | 36.71 / 0.9685 |
-| `GFF (11)` | **56.53** / 0.9992 | 33.00 / 0.7785 | 30.65 / 0.6638 | 22.81 / 0.3829 | 40.41 / 0.9823 |
-| **`NA-IT2-FIS` (Proposed)** | 56.50 / **0.9994** | **35.88** / **0.8703** | **33.81** / **0.7921** | **51.34** / **0.9904** | 40.21 / 0.9821 |
-| **`NA-IT2-FIS + Align`** | — | — | — | — | **45.85** / **0.9920** |
+![Full-Reference Benchmark on CCCID test85](docs/assets/results_table_fullref.svg)
 
-### 2. Downstream 17-Class Cytology Classification (`Clean → Noisy` Domain Shift, `N = 1,159`, Macro-F1)
+### 2. Downstream 17-Class Cytology Classification (Clean → Noisy Domain Shift, N = 1,159, Macro-F1)
 
-| Pipeline | Test Noise | Center `z5` | Averaging | PCA | GFF | **NA-IT2-FIS** |
-| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| Classical Ensemble (166 No-LBP) | `Gauss10` | 0.3759 | 0.6527 | 0.6515 | 0.6257 | **0.7028** |
-| Classical Ensemble (166 No-LBP) | `Poisson–Gauss` | 0.3003 | 0.5637 | 0.5800 | 0.5481 | **0.6426** |
-| `ResNet18` (`384×384`) | `Gauss10` | 0.7253 | **0.8911** | 0.8791 | 0.7855 | 0.8733 |
-| `ResNet18` (`384×384`) | `Poisson–Gauss` | 0.6296 | **0.8714** | 0.8638 | 0.6651 | 0.8389 |
+![Downstream 17-Class Cytology Classification](docs/assets/results_table_downstream.svg)
 
 > **Why `NA-IT2-FIS` is Pareto-optimal:** In `ResNet18`, `Averaging` blurs clean training images so the network ignores fine edges (destroying clinical sharpness `Q_ABF`). `NA-IT2-FIS` keeps sharp cellular edges for pathologists while retaining 96–98% of `Averaging`'s cross-domain robustness (`+0.1738` Macro-F1 over `GFF` under Poisson–Gaussian noise).
 

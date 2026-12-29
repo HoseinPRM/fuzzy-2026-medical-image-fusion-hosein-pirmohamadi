@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="209" viewBox="0 0 880 209" role="img">
+  <rect x="2" y="2" width="876" height="205" rx="8" ry="8" fill="#FFFFFF"/>
+  <rect x="2" y="47" width="876" height="40" fill="#FFFFFF"/>
+  <rect x="2" y="87" width="876" height="40" fill="#F7F4F9"/>
+  <rect x="2" y="127" width="876" height="40" fill="#FFFFFF"/>
+  <path d="M 2,167 H 878 V 199 A 8,8 0 0 1 870,207 H 10 A 8,8 0 0 1 2,199 Z" fill="#F7F4F9"/>
+  <rect x="764" y="47" width="114" height="40" fill="#FFF4DE"/>
+  <rect x="764" y="87" width="114" height="40" fill="#FFF4DE"/>
+  <rect x="764" y="127" width="114" height="40" fill="#FFF4DE"/>
+  <path d="M 764,167 H 878 V 199 A 8,8 0 0 1 870,207 H 764 Z" fill="#FFF4DE"/>
+  <line x1="764" y1="47" x2="764" y2="207" stroke="#9B72AA" stroke-width="1.2" stroke-opacity="0.7"/>
+  <line x1="2" y1="87" x2="878" y2="87" stroke="#E3DCE8" stroke-width="1.0"/>
+  <line x1="2" y1="127" x2="878" y2="127" stroke="#E3DCE8" stroke-width="1.0"/>
+  <line x1="2" y1="167" x2="878" y2="167" stroke="#E3DCE8" stroke-width="1.0"/>
+  <path d="M 10,2 H 870 A 8,8 0 0 1 878,10 V 47 H 2 V 10 A 8,8 0 0 1 10,2 Z" fill="#3C5186"/>
+  <line x1="2" y1="47" x2="878" y2="47" stroke="#9B72AA" stroke-width="3"/>
+  <line x1="248" y1="12" x2="248" y2="37" stroke="#FFFFFF" stroke-opacity="0.24" stroke-width="1"/>
+  <line x1="382" y1="12" x2="382" y2="37" stroke="#FFFFFF" stroke-opacity="0.24" stroke-width="1"/>
+  <line x1="482" y1="12" x2="482" y2="37" stroke="#FFFFFF" stroke-opacity="0.24" stroke-width="1"/>
+  <line x1="584" y1="12" x2="584" y2="37" stroke="#FFFFFF" stroke-opacity="0.24" stroke-width="1"/>
+  <line x1="674" y1="12" x2="674" y2="37" stroke="#FFFFFF" stroke-opacity="0.24" stroke-width="1"/>
+  <line x1="764" y1="12" x2="764" y2="37" stroke="#FFFFFF" stroke-opacity="0.24" stroke-width="1"/>
+  <text x="18.0" y="29.3" text-anchor="start" font-family="'Times New Roman', 'Liberation Serif', Georgia, serif" font-size="13.8" font-weight="bold" fill="#FFFFFF">Pipeline</text>
+  <text x="264.0" y="29.3" text-anchor="start" font-family="'Times New Roman', 'Liberation Serif', Georgia, serif" font-size="13.8" font-weight="bold" fill="#FFFFFF">Test Noise</text>
+  <text x="432.0" y="29.3" text-anchor="middle" font-family="'Times New Roman', 'Liberation Serif', Georgia, serif" font-size="13.8" font-weight="bold" fill="#FFFFFF">Center z5</text>
+  <text x="533.0" y="29.3" text-anchor="middle" font-family="'Times New Roman', 'Liberation Serif', Georgia, serif" font-size="13.8" font-weight="bold" fill="#FFFFFF">Averaging</text>
+  <text x="629.0" y="29.3" text-anchor="middle" font-family="'Times New Roman', 'Liberation Serif', Georgia, serif" font-size="13.8" font-weight="bold" fill="#FFFFFF">PCA</text>
+  <text x="719.0" y="29.3" text-anchor="middle" font-family="'Times New Roman', 'Liberation Serif', Georgia, serif" font-size="13.8" font-weight="bold" fill="#FFFFFF">GFF</text>
+  <text x="821.0" y="29.3" text-anchor="middle" font-family="'Times New Roman', 'Liberation Serif', Georgia, serif" font-size="13.8" font-weight="bold" fill="#FFFFFF">NA-IT2-FIS</text>
+  <text x="18.0" y="71.6" text-anchor="start" font-family="'Times New Roman', 'Liberation Serif', Georgia, serif" font-size="13.3" font-weight="normal" fill="#24304C">Classical Ensemble (166 No-LBP)</text>
+  <text x="264.0" y="71.6" text-anchor="start" font-family="'Times New Roman', 'Liberation Serif', Georgia, serif" font-size="13.3" font-weight="normal" fill="#24304C">Gauss10</text>
+  <text x="432.0" y="71.6" text-anchor="middle" font-family="'Times New Roman', 'Liberation Serif', Georgia, serif" font-size="13.3" font-weight="normal" fill="#24304C">0.3759</text>
+  <text x="533.0" y="71.6" text-anchor="middle" font-family="'Times New Roman', 'Liberation Serif', Georgia, serif" font-size="13.3" font-weight="normal" fill="#24304C">0.6527</text>
+  <text x="629.0" y="71.6" text-anchor="middle" font-family="'Times New Roman', 'Liberation Serif', Georgia, serif" font-size="13.3" font-weight="normal" fill="#24304C">0.6515</text>
+  <text x="719.0" y="71.6" text-anchor="middle" font-family="'Times New Roman', 'Liberation Serif', Georgia, serif" font-size="13.3" font-weight="normal" fill="#24304C">0.6257</text>
+  <text x="821.0" y="71.6" text-anchor="middle" font-family="'Times New Roman', 'Liberation Serif', Georgia, serif" font-size="13.3" font-weight="bold" fill="#1D2B4F">0.7028</text>
+  <text x="18.0" y="111.6" text-anchor="start" font-family="'Times New Roman', 'Liberation Serif', Georgia, serif" font-size="13.3" font-weight="normal" fill="#24304C">Classical Ensemble (166 No-LBP)</text>
+  <text x="264.0" y="111.6" text-anchor="start" font-family="'Times New Roman', 'Liberation Serif', Georgia, serif" font-size="13.3" font-weight="normal" fill="#24304C">Poisson–Gauss</text>
+  <text x="432.0" y="111.6" text-anchor="middle" font-family="'Times New Roman', 'Liberation Serif', Georgia, serif" font-size="13.3" font-weight="normal" fill="#24304C">0.3003</text>
+  <text x="533.0" y="111.6" text-anchor="middle" font-family="'Times New Roman', 'Liberation Serif', Georgia, serif" font-size="13.3" font-weight="normal" fill="#24304C">0.5637</text>
+  <text x="629.0" y="111.6" text-anchor="middle" font-family="'Times New Roman', 'Liberation Serif', Georgia, serif" font-size="13.3" font-weight="normal" fill="#24304C">0.5800</text>
+  <text x="719.0" y="111.6" text-anchor="middle" font-family="'Times New Roman', 'Liberation Serif', Georgia, serif" font-size="13.3" font-weight="normal" fill="#24304C">0.5481</text>
+  <text x="821.0" y="111.6" text-anchor="middle" font-family="'Times New Roman', 'Liberation Serif', Georgia, serif" font-size="13.3" font-weight="bold" fill="#1D2B4F">0.6426</text>
+  <text x="18.0" y="151.6" text-anchor="start" font-family="'Times New Roman', 'Liberation Serif', Georgia, serif" font-size="13.3" font-weight="normal" fill="#24304C">ResNet18 (384×384)</text>
+  <text x="264.0" y="151.6" text-anchor="start" font-family="'Times New Roman', 'Liberation Serif', Georgia, serif" font-size="13.3" font-weight="normal" fill="#24304C">Gauss10</text>
+  <text x="432.0" y="151.6" text-anchor="middle" font-family="'Times New Roman', 'Liberation Serif', Georgia, serif" font-size="13.3" font-weight="normal" fill="#24304C">0.7253</text>
+  <text x="533.0" y="151.6" text-anchor="middle" font-family="'Times New Roman', 'Liberation Serif', Georgia, serif" font-size="13.3" font-weight="bold" fill="#1D2B4F">0.8911</text>
+  <text x="629.0" y="151.6" text-anchor="middle" font-family="'Times New Roman', 'Liberation Serif', Georgia, serif" font-size="13.3" font-weight="normal" fill="#24304C">0.8791</text>
+  <text x="719.0" y="151.6" text-anchor="middle" font-family="'Times New Roman', 'Liberation Serif', Georgia, serif" font-size="13.3" font-weight="normal" fill="#24304C">0.7855</text>
+  <text x="821.0" y="151.6" text-anchor="middle" font-family="'Times New Roman', 'Liberation Serif', Georgia, serif" font-size="13.3" font-weight="normal" fill="#3C5186">0.8733</text>
+  <text x="18.0" y="191.6" text-anchor="start" font-family="'Times New Roman', 'Liberation Serif', Georgia, serif" font-size="13.3" font-weight="normal" fill="#24304C">ResNet18 (384×384)</text>
+  <text x="264.0" y="191.6" text-anchor="start" font-family="'Times New Roman', 'Liberation Serif', Georgia, serif" font-size="13.3" font-weight="normal" fill="#24304C">Poisson–Gauss</text>
+  <text x="432.0" y="191.6" text-anchor="middle" font-family="'Times New Roman', 'Liberation Serif', Georgia, serif" font-size="13.3" font-weight="normal" fill="#24304C">0.6296</text>
+  <text x="533.0" y="191.6" text-anchor="middle" font-family="'Times New Roman', 'Liberation Serif', Georgia, serif" font-size="13.3" font-weight="bold" fill="#1D2B4F">0.8714</text>
+  <text x="629.0" y="191.6" text-anchor="middle" font-family="'Times New Roman', 'Liberation Serif', Georgia, serif" font-size="13.3" font-weight="normal" fill="#24304C">0.8638</text>
+  <text x="719.0" y="191.6" text-anchor="middle" font-family="'Times New Roman', 'Liberation Serif', Georgia, serif" font-size="13.3" font-weight="normal" fill="#24304C">0.6651</text>
+  <text x="821.0" y="191.6" text-anchor="middle" font-family="'Times New Roman', 'Liberation Serif', Georgia, serif" font-size="13.3" font-weight="normal" fill="#3C5186">0.8389</text>
+  <rect x="2" y="2" width="876" height="205" rx="8" ry="8" fill="none" stroke="#3C5186" stroke-opacity="0.45" stroke-width="1.35"/>
+</svg>
