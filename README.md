@@ -68,18 +68,9 @@ Evaluated on **1,159 real cervical cytology Z-stacks (CCCID)** across 17 patholo
 
 ## End-to-End Pipeline
 
-```mermaid
-flowchart LR
-    A[("Multi-Focus Z-Stack<br/>(N Focal Planes)")] --> B["Stage 1: Sensing<br/>Impulse Guard + 8-Bin MAD<br/>Multi-Scale Focus & Chroma"]
-    B --> C["Stage 2: IT2-FIS Core<br/>Adaptive FOU + Exact KM<br/>4-Rule Fuzzy Supervisor"]
-    C --> D["Noise-Scaled<br/>Guided Filter"]
-    C -.-> E(["Epistemic Uncertainty<br/>Diagnostic Map"])
-    D --> F(["All-in-Focus Image<br/>(NA-IT2-FIS)"])
-    F --> G["Evaluation:<br/>PSNR/SSIM, Q_ABF/MI,<br/>17-Class ML & ResNet18"]
-    style A fill:#f3e8ff,stroke:#7e22ce,stroke-width:1.5px
-    style C fill:#fee2e2,stroke:#b91c1c,stroke-width:2px
-    style F fill:#dcfce7,stroke:#15803d,stroke-width:2px
-```
+![NA-IT2-FIS Pipeline Overview](docs/assets/pipeline_overview.svg)
+
+> **How the pipeline works:** A stack of partially blurred microscope images **(1)** first goes through preprocessing **(2)** to flag salt-and-pepper noise spikes, estimate image noise, and extract sharpness and color cues for each slice. The two-stage fuzzy core **(3)** then scores each slice using noise-adaptive uncertainty bands and chooses the best per-pixel blending strategy—sharpest slice, top-2 average, or all-slice average (while also optionally producing an epistemic uncertainty map for quality inspection). Finally, output generation **(4)** smooths the weights along cell edges, zeroes out flagged noise spikes using the Impulse Mask, and blends the slices into one crisp, clean **All-in-Focus** image **(5)**.
 
 ---
 
