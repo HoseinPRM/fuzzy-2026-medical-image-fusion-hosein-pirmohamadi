@@ -15,26 +15,26 @@ In digital optical microscopy, the lens has a very shallow depth-of-field. Becau
 
 **Why is this important?**  
 Existing training-free fusion methods face a painful trade-off:
-- **Sharpness-seeking methods** (like Guided Filter Fusion, `GFF`) produce razor-sharp results on clean images, but under real camera noise they mistake noisy grains for sharp edges and break down.
-- **Averaging-based methods** (like `PCA` and `Averaging`) suppress noise well, but blur important cellular boundaries even on clean slides.
+- **Sharpness-seeking methods** (like Guided Filter Fusion, GFF) produce razor-sharp results on clean images, but under real camera noise they mistake noisy grains for sharp edges and break down.
+- **Averaging-based methods** (like PCA and Averaging) suppress noise well, but blur important cellular boundaries even on clean slides.
 
-**What is our proposed solution (`NA-IT2-FIS`)?**  
+**What is our proposed solution (NA-IT2-FIS)?**  
 We designed a **training-free, Noise-Adaptive Interval Type-2 Fuzzy Inference System** that automatically measures how noisy each image stack is (using an 8-bin luminance-adaptive Median Absolute Deviation estimator) and adapts its behavior pixel by pixel:
-- On **clean images**, it collapses its uncertainty band to zero, behaving like a crisp Type-1 fuzzy system to match the sharpness of `GFF`.
+- On **clean images**, it collapses its uncertainty band to zero, behaving like a crisp Type-1 fuzzy system to match the sharpness of GFF.
 - On **noisy images**, it expands its **Footprint of Uncertainty (FOU)** and uses exact **Karnik–Mendel (KM)** type-reduction to separate confident sharp cellular edges (winner-take-all) from ambiguous noisy backgrounds (11-slice averaging), while an **Impulse Guard** suppresses salt-and-pepper spikes and optional **DFT Phase Correlation** corrects lateral microscope drift.
 
 **What did we achieve?**  
-Evaluated on **1,159 real cervical cytology Z-stacks (CCCID)** across 17 pathology classes and zero-shot on **natural Lytro images** (no retuning), `NA-IT2-FIS` matches `GFF` on clean stacks (`56.50 dB` vs. `56.53 dB`), roughly halves squared error under Gaussian (`+2.87 dB`) and Poisson–Gaussian (`+3.16 dB`) noise, gains `+28.53 dB` under 1% salt-and-pepper noise, and achieves a Pareto-optimal balance between visual edge sharpness and downstream AI diagnostic robustness (both classical ML ensembles and 75 fine-tuned `ResNet18` models).
+Evaluated on **1,159 real cervical cytology Z-stacks (CCCID)** across 17 pathology classes and zero-shot on **natural Lytro images** (no retuning), NA-IT2-FIS matches GFF on clean stacks (56.50 dB vs. 56.53 dB), roughly halves squared error under Gaussian (+2.87 dB) and Poisson–Gaussian (+3.16 dB) noise, gains +28.53 dB under 1% salt-and-pepper noise, and achieves a Pareto-optimal balance between visual edge sharpness and downstream AI diagnostic robustness (both classical ML ensembles and 75 fine-tuned ResNet18 models).
 
 ---
 
 ## Project Objectives
 
-- Review classical and fuzzy multi-focus image fusion baselines (`FBHFM`, `PCA`, `Haar DWT`, `LP`, `MSMG-CV`, `GFF`).
-- Prepare and audit the full **CCCID** multi-focus cytology Z-stack dataset (`1,159` stacks, `611` independent slides, `17` classes) with zero slide-level data leakage.
-- Develop a noise-adaptive Interval Type-2 fuzzy fusion architecture (`NA-IT2-FIS`) with exact Karnik–Mendel reduction, luminance-adaptive noise sensing, impulse protection, and epistemic uncertainty mapping.
-- Validate every architectural component via full-reference benchmarks (`test85`), component-wise ablations, and paired statistical tests (`Wilcoxon`, `McNemar`, `Holm–Bonferroni`, and `1,000`-iteration slide-cluster bootstrap).
-- Evaluate downstream 17-class pathology classification (both handcrafted ML ensembles and fine-tuned `ResNet18`) under matched and `Clean → Noisy` domain shift, and test zero-shot generalization on the **Lytro** dataset.
+- Review classical and fuzzy multi-focus image fusion baselines (FBHFM, PCA, Haar DWT, LP, MSMG-CV, GFF).
+- Prepare and audit the full **CCCID** multi-focus cytology Z-stack dataset (1,159 stacks, 611 independent slides, 17 classes) with zero slide-level data leakage.
+- Develop a noise-adaptive Interval Type-2 fuzzy fusion architecture (NA-IT2-FIS) with exact Karnik–Mendel reduction, luminance-adaptive noise sensing, impulse protection, and epistemic uncertainty mapping.
+- Validate every architectural component via full-reference benchmarks (test85), component-wise ablations, and paired statistical tests (Wilcoxon, McNemar, Holm–Bonferroni, and 1,000-iteration slide-cluster bootstrap).
+- Evaluate downstream 17-class pathology classification (both handcrafted ML ensembles and fine-tuned ResNet18) under matched and Clean → Noisy domain shift, and test zero-shot generalization on the **Lytro** dataset.
 
 ---
 
@@ -43,9 +43,9 @@ Evaluated on **1,159 real cervical cytology Z-stacks (CCCID)** across 17 patholo
 | Component | Status |
 | :--- | :--- |
 | Literature Review | ✅ Complete |
-| Dataset Preparation (`CCCID` & `Lytro`) | ✅ Complete |
-| Baselines (`FBHFM`, `PCA`, `DWT`, `LP`, `MSMG-CV`, `GFF`) | ✅ Complete |
-| Proposed Method (`NA-IT2-FIS`) | ✅ Complete |
+| Dataset Preparation (CCCID & Lytro) | ✅ Complete |
+| Baselines (FBHFM, PCA, DWT, LP, MSMG-CV, GFF) | ✅ Complete |
+| Proposed Method (NA-IT2-FIS) | ✅ Complete |
 | Experiments (Full-Ref, Ablation, Downstream ML/DL, Zero-Shot) | ✅ Complete |
 | Final Technical Report & IEEE Paper | ✅ Complete |
 
@@ -155,7 +155,7 @@ Preparing publication assets, documentation, reports, and a reproducible reposit
 - [Plain-Language Methodology Guide](docs/methodology.md)
 - [Final Technical Report](docs/final_report.md)
 - [Weekly Progress Reports](docs/progress/)
-- [Dataset Instructions (`CCCID` & `Lytro`)](data/README.md)
+- [Dataset Instructions (CCCID & Lytro)](data/README.md)
 - [Results & Experiment Traceability](results/README.md)
 - [References](REFERENCES.md)
 - [Personal Contribution Report](CONTRIBUTIONS.md)
@@ -194,7 +194,7 @@ Preparing publication assets, documentation, reports, and a reproducible reposit
 
 ![Downstream 17-Class Cytology Classification](docs/assets/results_table_downstream.svg)
 
-> **Why `NA-IT2-FIS` is Pareto-optimal:** In `ResNet18`, `Averaging` blurs clean training images so the network ignores fine edges (destroying clinical sharpness `Q_ABF`). `NA-IT2-FIS` keeps sharp cellular edges for pathologists while retaining 96–98% of `Averaging`'s cross-domain robustness (`+0.1738` Macro-F1 over `GFF` under Poisson–Gaussian noise).
+> **Why NA-IT2-FIS is Pareto-optimal:** In ResNet18, Averaging blurs clean training images so the network ignores fine edges (destroying clinical sharpness Q_ABF). NA-IT2-FIS keeps sharp cellular edges for pathologists while retaining 96–98% of Averaging's cross-domain robustness (+0.1738 Macro-F1 over GFF under Poisson–Gaussian noise).
 
 
 ### 3. Seeing the Results in Action
@@ -206,13 +206,13 @@ Each row shows the same microscope sample under a different condition (clean, gr
 
 #### Balancing Sharpness for Doctors and Reliability for AI
 - **Left:** Ideally, a fusion method should sit in the **top-right corner**—sharp edges for human inspection (horizontal axis) *and* reliable pathology classification under noise (vertical axis). **Averaging** and **PCA** survive noise mostly by blurring everything, while **GFF** drops sharply when noise appears; **NA-IT2-FIS** stays clearly on the Pareto-optimal edge with sharp cells and high AI accuracy.
-- **Right:** Accuracy across different classifiers (traditional ML and deep learning `ResNet18`) when trained on clean images and tested on noisy ones. **NA-IT2-FIS** stays strong everywhere and leads all methods once noise-sensitive `LBP` texture features are removed.
+- **Right:** Accuracy across different classifiers (traditional ML and deep learning ResNet18) when trained on clean images and tested on noisy ones. **NA-IT2-FIS** stays strong everywhere and leads all methods once noise-sensitive LBP texture features are removed.
 
 ![Sharpness vs AI Robustness Comparison](results/paper_assets/figures/fig4_pareto_and_domain_shift.png)
 
 #### Does It Work on Everyday Photos Too? (Without Any Retuning)
 - **Left:** Tested directly on standard **Lytro** camera photos (two focal planes merged without changing a single parameter). Under clean lighting and salt-and-pepper specks, **NA-IT2-FIS** keeps the image crisp and speckle-free compared to **PCA** (blurry) and **GFF** (noisy).
-- **Right:** Every bar shows how much sharper **NA-IT2-FIS** is than **GFF** under noise (`Gaussian` and `Poisson–Gaussian`). As more focal slices are available (`2 → 3 → 11`), our method gets even more room to cancel random noise on flat backgrounds while protecting real edges—widening its lead automatically.
+- **Right:** Every bar shows how much sharper **NA-IT2-FIS** is than **GFF** under noise (Gaussian and Poisson–Gaussian). As more focal slices are available (2 → 3 → 11), our method gets even more room to cancel random noise on flat backgrounds while protecting real edges—widening its lead automatically.
 
 ![Generalization to Everyday Multi-Focus Photos and More Slices](results/paper_assets/figures/fig5_lytro_and_scaling.png)
 
@@ -240,7 +240,7 @@ Each row shows the same microscope sample under a different condition (clean, gr
    pip install -r requirements.txt
    ```
 
-4. Prepare the datasets (`CCCID` and optionally `Lytro`) following [data/README.md](data/README.md).
+4. Prepare the datasets (CCCID and optionally Lytro) following [data/README.md](data/README.md).
 
 ---
 
@@ -251,13 +251,13 @@ Each row shows the same microscope sample under a different condition (clean, gr
 python scripts/verify_dataset.py
 ```
 
-### Step 1: Export All-in-Focus Images & Full `N = 1,159` Metrics
+### Step 1: Export All-in-Focus Images & Full N = 1,159 Metrics
 ```bash
 python scripts/export_cccid_aif.py --selftest
 python scripts/export_cccid_aif.py --workers 6
 ```
 
-### Step 2: Run Full-Dataset Paired Statistics (`Wilcoxon + Holm`)
+### Step 2: Run Full-Dataset Paired Statistics (Wilcoxon + Holm)
 ```bash
 python scripts/stage5_full_stats.py
 ```
@@ -268,15 +268,15 @@ python scripts/stage5_classify_classical.py --workers 6
 python scripts/stage5a_nolbp_full.py --workers 6
 ```
 
-### Step 4: Downstream Deep Learning (`ResNet18`, 75 Models)
+### Step 4: Downstream Deep Learning (ResNet18, 75 Models)
 - **Local CUDA GPU:**
   ```bash
   python scripts/stage5b_dl_cccid.py --arch resnet18 --selftest
   python scripts/stage5b_dl_cccid.py --arch resnet18
   ```
-- **Google Colab GPU:** Pack ZIPs with `python scripts/pack_stage5b_colab.py` and run `scripts/stage5b_colab.py --data-root <unzipped_dir> --out-dir <drive_out_dir> --arch resnet18`.
+- **Google Colab GPU:** Pack ZIPs with python scripts/pack_stage5b_colab.py and run scripts/stage5b_colab.py --data-root &lt;unzipped_dir&gt; --out-dir &lt;drive_out_dir&gt; --arch resnet18.
 
-### Step 5: Zero-Shot Generalization on Natural `Lytro` Images
+### Step 5: Zero-Shot Generalization on Natural Lytro Images
 ```bash
 python scripts/stage5c_lytro_eval.py --save-images
 ```
@@ -286,15 +286,15 @@ python scripts/stage5c_lytro_eval.py --save-images
 python scripts/stage6_paper_assets.py
 ```
 
-*(Earlier Phase 1–4 baseline scripts remain available in `scripts/run_baseline.py`, `scripts/run_benchmark.py`, and `scripts/run_proposed_v1.py`.)*
+*(Earlier Phase 1–4 baseline scripts remain available in scripts/run_baseline.py, scripts/run_benchmark.py, and scripts/run_proposed_v1.py.)*
 
 ---
 
 ## Expected Output
 
-- **Fused AiF Images & Manifest:** `data/processed/cccid_aif/` (`manifest.csv`, `cccid_full_metrics.csv`, and lossless PNGs per scenario/method).
-- **Statistical & Classification Tables:** `results/` (`cccid_full_n1159_stats.csv`, `stage5_classical_summary.csv`, `stage5a_nolbp_summary.csv`, `stage5b_resnet18_summary.csv`, `stage5c_lytro_results.csv`, plus `.npz` out-of-fold probability checkpoints).
-- **Paper Figures (300 DPI SVG/PDF/PNG) & LaTeX Tables:** `results/paper_assets/figures/` and `results/paper_assets/tables/`.
+- **Fused AiF Images & Manifest:** data/processed/cccid_aif/ (manifest.csv, cccid_full_metrics.csv, and lossless PNGs per scenario/method).
+- **Statistical & Classification Tables:** results/ (cccid_full_n1159_stats.csv, stage5_classical_summary.csv, stage5a_nolbp_summary.csv, stage5b_resnet18_summary.csv, stage5c_lytro_results.csv, plus .npz out-of-fold probability checkpoints).
+- **Paper Figures (300 DPI SVG/PDF/PNG) & LaTeX Tables:** results/paper_assets/figures/ and results/paper_assets/tables/.
 
 ---
 
